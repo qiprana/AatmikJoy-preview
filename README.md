@@ -107,3 +107,5 @@ Preview header refinement (2026-12-01): match the InnerDivine understated Georgi
 Preview header update (2026-12-01): AatmikJoy logo and green waves preserved; Exploring the Joy of Being moved to the right of the logo to keep the shared header compact, including reflection articles. Homepage hero content left unchanged pending further review. Production unchanged.
 
 Preview header fix (2026-12-01): screenshot confirmed stacked tagline due to CSS; introduced explicit horizontal identity wrapper and versioned CSS v5 to ensure tagline stays beside the AatmikJoy wordmark, with responsive fallback. Production unchanged.
+
+Preview visual system (2026-12-01): brighter sunshine/peach/sage gradients, readable dark-green side tagline, consistent compact editorial/page/article heroes and preserved wave motif. Explore's long preface moves into its chapter; Reflections filters move below its hero; Today retains existing functionality. The main source is feature/today-self-care-planner; production main is unchanged. Browser smoke test now checks side-by-side tagline visibility and image-free gradient.
