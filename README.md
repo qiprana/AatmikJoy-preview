@@ -99,3 +99,5 @@ Preview seam fix (2026-11-19): preserve uploaded-v7 homepage hero artwork and to
 Preview content update (2026-11-19): published user-supplied original reflections 'Ayurveda - a pathway to healthy living' and 'Yoga - What are we identified with?' as styled AatmikJoy articles; library cards now link locally instead of Notion. Production untouched.
 
 Preview visual refinement (2026-12-01): shared header tagline, smaller left-aligned wordmark, compact right-aligned navigation, gentle image-free homepage gradient, and consistent page-header scale from source review branch. Production unchanged.
+
+Preview deployment refresh (2026-12-01): mobile navigation breakpoint corrected; image-free gradient and refreshed header CSS cache enabled.
