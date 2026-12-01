@@ -43,6 +43,19 @@ jobs:
               console.log('HOME title:',await page.title(),'URL:',page.url());
               const visible=async id => {await page.locator(id).waitFor({state:'visible',timeout:5000});console.log('VISIBLE',id,true)};
               await visible('#page-home');
+              // Visual contract: readable horizontal brand and warm gradient (no hero photo).
+              const brandImage=page.locator('.aj-header-identity .brand-exact img');
+              const brandTagline=page.locator('.aj-header-identity .brand-tagline');
+              const logoBox=await brandImage.boundingBox();
+              const tagBox=await brandTagline.boundingBox();
+              if(!logoBox || !tagBox)throw new Error('Desktop brand identity or tagline is not visible');
+              if(tagBox.x < logoBox.x + logoBox.width - 24)throw new Error('Tagline has dropped below or overlapped the logo');
+              const tagStyle=await brandTagline.evaluate(el=>({size:parseFloat(getComputedStyle(el).fontSize),color:getComputedStyle(el).color,display:getComputedStyle(el).display}));
+              if(tagStyle.size < 14 || tagStyle.display==='none')throw new Error('Header tagline not legible on desktop '+JSON.stringify(tagStyle));
+              const heroBG=await page.locator('#page-home .home-v8-hero').evaluate(el=>getComputedStyle(el).backgroundImage);
+              if(!heroBG.includes('gradient') || heroBG.includes('url('))throw new Error('Home hero should use sunlight gradients, not a photo');
+              console.log('PASS: horizontal desktop tagline, readable font and image-free home gradient');
+
               for(const [label,id] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Products','#page-products'],['Home','#page-home']]){
                 await page.locator('#primary-nav').getByRole('link',{name:label,exact:true}).click({timeout:4000});
                 await visible(id);
