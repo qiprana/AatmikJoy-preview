@@ -101,3 +101,5 @@ Preview content update (2026-11-19): published user-supplied original reflection
 Preview visual refinement (2026-12-01): shared header tagline, smaller left-aligned wordmark, compact right-aligned navigation, gentle image-free homepage gradient, and consistent page-header scale from source review branch. Production unchanged.
 
 Preview deployment refresh (2026-12-01): mobile navigation breakpoint corrected; image-free gradient and refreshed header CSS cache enabled.
+
+Preview header refinement (2026-12-01): match the InnerDivine understated Georgia serif tabs, dark-green active-tab underline, and compact logo/tagline alignment throughout main site and reflection article headers. Production unchanged.
