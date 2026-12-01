@@ -97,3 +97,5 @@ Preview hero restore (2026-11-19): restored only the original homepage hero-imag
 Preview seam fix (2026-11-19): preserve uploaded-v7 homepage hero artwork and tone; extend only its lower transition so dark-green image tint blends smoothly into the following pale sage (#DEEADC) without a horizontal edge.
 
 Preview content update (2026-11-19): published user-supplied original reflections 'Ayurveda - a pathway to healthy living' and 'Yoga - What are we identified with?' as styled AatmikJoy articles; library cards now link locally instead of Notion. Production untouched.
+
+Preview visual refinement (2026-12-01): shared header tagline, smaller left-aligned wordmark, compact right-aligned navigation, gentle image-free homepage gradient, and consistent page-header scale from source review branch. Production unchanged.
