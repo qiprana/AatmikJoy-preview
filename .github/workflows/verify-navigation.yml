@@ -56,6 +56,22 @@ jobs:
               if(!heroBG.includes('gradient') || heroBG.includes('url('))throw new Error('Home hero should use sunlight gradients, not a photo');
               console.log('PASS: horizontal desktop tagline, readable font and image-free home gradient');
 
+              const heroHeadline=page.locator('#page-home .new-home-headline');
+              const heroKicker=page.locator('#page-home .aj-hero-brand');
+              if(!(await heroKicker.isVisible()))throw new Error('Home hero missing AATMIKJOY brand eyebrow');
+              if((await heroHeadline.textContent()).trim()!=='Exploring the Joy of Being')throw new Error('Home hero headline changed');
+              const heroHeadlineSize=await heroHeadline.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+              if(heroHeadlineSize<48)throw new Error('Home hero title not prominent on desktop: '+heroHeadlineSize);
+              if(await page.locator('#page-home .aj-hero-logo').count())throw new Error('Oversized repeated home logo remains');
+              for(const [pageName,pageId] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Products','#page-products']]){
+                await page.locator('#primary-nav').getByRole('link',{name:pageName,exact:true}).click({timeout:4000});
+                await page.locator(pageId).waitFor({state:'visible',timeout:5000});
+                if(!(await page.locator(pageId+' .aj-hero-brand').isVisible()))throw new Error(pageName+' missing editorial eyebrow');
+                if(!(await page.locator(pageId+' .aj-hero-subtitle').isVisible()))throw new Error(pageName+' missing supporting line');
+              }
+              await page.locator('#primary-nav').getByRole('link',{name:'Home',exact:true}).click({timeout:4000});
+
+
               for(const [label,id] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Products','#page-products'],['Home','#page-home']]){
                 await page.locator('#primary-nav').getByRole('link',{name:label,exact:true}).click({timeout:4000});
                 await visible(id);
