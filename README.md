@@ -105,3 +105,5 @@ Preview deployment refresh (2026-12-01): mobile navigation breakpoint corrected;
 Preview header refinement (2026-12-01): match the InnerDivine understated Georgia serif tabs, dark-green active-tab underline, and compact logo/tagline alignment throughout main site and reflection article headers. Production unchanged.
 
 Preview header update (2026-12-01): AatmikJoy logo and green waves preserved; Exploring the Joy of Being moved to the right of the logo to keep the shared header compact, including reflection articles. Homepage hero content left unchanged pending further review. Production unchanged.
+
+Preview header fix (2026-12-01): screenshot confirmed stacked tagline due to CSS; introduced explicit horizontal identity wrapper and versioned CSS v5 to ensure tagline stays beside the AatmikJoy wordmark, with responsive fallback. Production unchanged.
