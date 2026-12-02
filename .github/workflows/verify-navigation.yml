@@ -71,18 +71,31 @@ jobs:
               }
 
 
-              // Homepage quick navigation to key sections.
+              // Floating rail appears after the hero and always targets the intended chapter.
               const quickNav=page.locator('#page-home .aj-home-quicknav');
-              if(!(await quickNav.isVisible()))throw new Error('Homepage section shortcuts are missing');
-              const purposeButton=quickNav.getByRole('button',{name:'Our purpose'});
-              const philosophyButton=quickNav.getByRole('button',{name:'Core philosophy'});
-              if(!(await purposeButton.isVisible()) || !(await philosophyButton.isVisible()))throw new Error('Purpose / philosophy shortcuts missing');
+              const purposeButton=quickNav.getByRole('button',{name:'Why AatmikJoy'});
+              const philosophyButton=quickNav.getByRole('button',{name:'Whole-person wellbeing'});
+              await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
+              await quickNav.waitFor({state:'visible',timeout:5000});
+              if(!(await purposeButton.isVisible())||!(await philosophyButton.isVisible()))throw new Error('Side rail shortcuts missing');
+              if(await page.locator('.aj-home-quicknav-label').textContent() !== 'ON THIS PAGE')throw new Error('Navigation label is not clear');
+              const railPosition=await quickNav.evaluate(el=>getComputedStyle(el).position);
+              if(railPosition!=='fixed')throw new Error('Section navigation should hang on the viewport edge');
+              await philosophyButton.click({timeout:4000});
+              await page.waitForTimeout(1200);
+              const philosophyTop=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
+              if(Math.abs(philosophyTop-90)>25)throw new Error('Whole-person wellbeing link scrolled to wrong position '+philosophyTop);
+              await purposeButton.click({timeout:4000});
+              await page.waitForTimeout(1200);
+              const purposeTop=await page.locator('#page-home .home-v8-intent').evaluate(el=>el.getBoundingClientRect().top);
+              if(Math.abs(purposeTop-90)>25)throw new Error('Why AatmikJoy link scrolled to wrong position '+purposeTop);
+              const bgPurpose=await page.locator('#page-home .home-v8-intent').evaluate(el=>getComputedStyle(el).backgroundColor);
+              const bgPhilosophy=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>getComputedStyle(el).backgroundColor);
+              if(bgPurpose===bgPhilosophy)throw new Error('Alternating light section backgrounds not distinct');
               const exploreTitle=page.locator('#page-explore h1');
               if(!(await exploreTitle.textContent()).includes('explore together?'))throw new Error('Explore heading did not update');
               const homeSize=await page.locator('#page-home .new-home-headline').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
               if(homeSize>66)throw new Error('Home headline is still oversized: '+homeSize);
-              const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>getComputedStyle(el).backgroundImage);
-              if(!purposeBackground.includes('gradient'))throw new Error('Purpose section missing light gradient');
 
 
               const heroHeadline=page.locator('#page-home .new-home-headline');
@@ -116,6 +129,17 @@ jobs:
               const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true});
               mobile.on('pageerror',e=>{console.error('MOBILE JS ERROR:',e.message);problems.push(e.message)});
               await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'networkidle'});
+              await mobile.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
+              const mobileRail=mobile.locator('#page-home .aj-home-quicknav');
+              await mobileRail.waitFor({state:'visible',timeout:5000});
+              await mobileRail.locator('.aj-home-nav-toggle').click();
+              if(await mobileRail.locator('.aj-home-nav-toggle').getAttribute('aria-expanded')!=='true')throw new Error('Mobile rail did not expand');
+              await mobileRail.getByRole('button',{name:'Whole-person wellbeing'}).click();
+              await mobile.waitForTimeout(1200);
+              const mobileTop=await mobile.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
+              if(Math.abs(mobileTop-90)>27)throw new Error('Mobile chapter shortcut missed target '+mobileTop);
+              if(await mobileRail.locator('.aj-home-nav-toggle').getAttribute('aria-expanded')!=='false')throw new Error('Mobile rail did not close after chapter selection');
+              await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
               await mobile.locator('#menu-toggle').click({timeout:4000});
               await mobile.locator('#primary-nav').getByRole('link',{name:'Explore',exact:true}).click({timeout:4000});
               await mobile.locator('#page-explore').waitFor({state:'visible',timeout:5000});
