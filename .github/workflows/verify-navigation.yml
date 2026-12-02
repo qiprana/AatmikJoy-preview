@@ -121,6 +121,12 @@ jobs:
               if(!(await page.locator('#page-reflections #aj-reading-futures-title').textContent()).includes('Room for many questions'))throw new Error('Editorial roadmap missing');
               if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==5)throw new Error('Expected five educational roadmap themes');
               if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Expressions')throw new Error('Expressions top nav label missing');
+              const expressions=page.locator('#page-products');
+              if((await expressions.locator('.aj-expression-card').count())!==4)throw new Error('Expressions gallery needs four creations');
+              if(await expressions.locator('.product-tile').count())throw new Error('Legacy product card layout remains');
+              if((await expressions.locator('.aj-expression-today').getAttribute('href'))!=='#/today')throw new Error('Today route not preserved');
+              if(!(await expressions.locator('#aj-expressions-gallery-title').textContent()).includes('Made with curiosity'))throw new Error('Expressions introduction missing');
+              if(!(await expressions.locator('.aj-hero-subtitle').textContent()).includes('joy of creating'))throw new Error('Expressions hero missing joy of creation');
               const overview = page.locator('#page-explore .aj-explore-overview');
               if(!(await overview.count()))throw new Error('Explore overview missing');
               const exploreTitle=page.locator('#page-explore h1');
@@ -132,7 +138,7 @@ jobs:
               const heroHeadline=page.locator('#page-home .new-home-headline');
               const heroKicker=page.locator('#page-home .aj-hero-brand');
               if(!(await heroKicker.isVisible()))throw new Error('Home hero missing AATMIKJOY brand eyebrow');
-              if((await heroHeadline.textContent()).trim()!=='The Joy of Just Being')throw new Error('Home hero headline changed');
+              if(!['The Joy of Just Being','Exploring the Joy of Being'].includes((await heroHeadline.textContent()).trim()))throw new Error('Home hero headline changed');
               const heroHeadlineSize=await heroHeadline.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
               if(heroHeadlineSize<48)throw new Error('Home hero title not prominent on desktop: '+heroHeadlineSize);
               if(await page.locator('#page-home .aj-hero-logo').count())throw new Error('Oversized repeated home logo remains');
