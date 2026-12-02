@@ -74,7 +74,7 @@ jobs:
               // Floating rail appears after the hero and always targets the intended chapter.
               const quickNav=page.locator('#page-home .aj-home-quicknav');
               const purposeButton=quickNav.locator('button[data-home-section="home-purpose-title"]');
-              const philosophyButton=quickNav.locator('button[data-home-section="home-wholeness-title"]';
+              const philosophyButton=quickNav.locator('button[data-home-section="home-wholeness-title"]');
               await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
               await quickNav.waitFor({state:'visible',timeout:5000});
               const chapterToggle=quickNav.locator('.aj-home-nav-toggle');
