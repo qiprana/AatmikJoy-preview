@@ -56,6 +56,21 @@ jobs:
               if(!heroBG.includes('gradient') || heroBG.includes('url('))throw new Error('Home hero should use sunlight gradients, not a photo');
               console.log('PASS: horizontal desktop tagline, readable font and image-free home gradient');
 
+              // Third editorial line: concise descriptive text beneath subtitle.
+              const homeDescription=page.locator('#page-home .aj-hero-description');
+              if(!(await homeDescription.isVisible()))throw new Error('Home hero description absent');
+              const descStyle=await homeDescription.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+              if(descStyle<15 || descStyle>22)throw new Error('Home descriptive line is not a restrained readable size: '+descStyle);
+              for(const id of ['explore','connect','reflections','products']){
+                const section=page.locator('#page-'+id);
+                const subtitle=section.locator('.aj-hero-subtitle');
+                const desc=section.locator('.aj-intro-description');
+                if(!(await subtitle.count()) || !(await desc.count()))throw new Error(id+' missing description or subtitle');
+                const sPos=await subtitle.evaluate(el=>el.compareDocumentPosition(el.parentElement.querySelector('.aj-intro-description')));
+                if(!(sPos & 4))throw new Error(id+' description is not after subtitle');
+              }
+
+
               // Homepage quick navigation to key sections.
               const quickNav=page.locator('#page-home .aj-home-quicknav');
               if(!(await quickNav.isVisible()))throw new Error('Homepage section shortcuts are missing');
