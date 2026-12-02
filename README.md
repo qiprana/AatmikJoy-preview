@@ -129,3 +129,5 @@ Preview adjustment (2026-12-01): moved complete 'What we explore' overview and t
 Preview QA (2026-12-01): browser checks now use exact section-target selectors for the compact switcher instead of ambiguous button accessible names. What We Explore moved to Explore, five home chapters remain, Wellbeing shortcut renamed, and nearly white cream gradient lightened. Production unchanged.
 
 Preview copy refinement (2026-12-01): homepage invitation now reads 'An invitation to deepen your connection to yourself, nature, and life itself.' Hero description and metadata updated in the review source branch; production unchanged.
+
+Preview editorial refinement (2026-12-01): Rename Products to Expressions in header, footer, page hero, browser title and search while keeping #/products routes intact. Simplify Explore: one concise intro, three navigable Ayurveda/Yoga/Mind entry cards linked to existing deep-link accordion topics, remove repeated opening copy, preserve nine original detailed topic panels and inclusive modality language. Production unchanged.
