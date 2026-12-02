@@ -125,6 +125,15 @@ jobs:
               if((await expressions.locator('.aj-expression-card').count())!==4)throw new Error('Expressions gallery needs four creations');
               if(await expressions.locator('.product-tile').count())throw new Error('Legacy product card layout remains');
               if((await expressions.locator('.aj-expression-today').getAttribute('href'))!=='#/today')throw new Error('Today route not preserved');
+              if((await expressions.locator('.aj-expression-therapy').getAttribute('href'))!=='#/connect')throw new Error('Therapy must link to Connect');
+              for(const [klass,url] of [['aj-expression-vedini','https://vedini.stream/'],['aj-expression-innerdivine','https://qiprana.github.io/InnerDivine/']]){
+                const card=expressions.locator('.'+klass);
+                if((await card.getAttribute('href'))!==url)throw new Error(klass+' URL mismatch');
+                if((await card.getAttribute('target'))!=='_blank')throw new Error(klass+' should open external site in a new tab');
+                if(!(await card.getAttribute('rel')).includes('noopener'))throw new Error(klass+' missing safe external link rel');
+              }
+              if(await expressions.locator('.aj-expression-bitbybit, .aj-expression-swaadhaya').count())throw new Error('Removed gallery items still present');
+
               if(!(await expressions.locator('#aj-expressions-gallery-title').textContent()).includes('Made with curiosity'))throw new Error('Expressions introduction missing');
               if(!(await expressions.locator('.aj-hero-subtitle').textContent()).includes('joy of creating'))throw new Error('Expressions hero missing joy of creation');
               const overview = page.locator('#page-explore .aj-explore-overview');
