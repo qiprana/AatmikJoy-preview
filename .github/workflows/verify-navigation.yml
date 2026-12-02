@@ -111,15 +111,17 @@ jobs:
                 const link=page.locator('#page-explore a.aj-explore-overview-card[href="#/explore/'+topic+'"]');
                 if((await link.count())!==1)throw new Error('Missing Explore entry for '+topic);
               }
-              if((await page.locator('#page-explore details.aj-explore-topic').count())!==11)throw new Error('Expected eleven Explore topics after adding Music as Therapy');
+              if((await page.locator('#page-explore details.aj-explore-topic').count())!==10)throw new Error('Expected ten Explore topics without Music as Therapy');
               if(await page.locator('#page-explore .topic-index').count())throw new Error('Explore accordion numbers remain');
               if(!(await page.locator('#explore-yoga-dinacharya').count()))throw new Error('Yoga as Dinacharya missing');
-              if(!(await page.locator('#page-explore .aj-explore-chapter:has(#explore-psychology) #explore-music').count()))throw new Error('Music must belong within Mind Healing chapter');
+              if(await page.locator('#page-explore #explore-music').count())throw new Error('Music as Therapy should be removed');
+              if(!(await page.locator('#page-explore #explore-counselling summary strong').textContent()).includes('Self-Enquiry'))throw new Error('Self-Enquiry & Inner Work label missing');
+              if(!(await page.locator('#page-explore #explore-emotions-section h2').textContent()).includes('Mind & Emotions'))throw new Error('Mind & Emotions heading missing');
               if(await page.locator('#page-explore .aj-explore-music').count())throw new Error('Music should not be a separate top-level chapter');
               if(!(await page.locator('#explore-yoga-therapy summary strong').textContent()).includes('Yoga as Therapy'))throw new Error('Yoga as Therapy label missing');
-              if(!(await page.locator('#page-connect #aj-connect-consultations-title').textContent()).includes('Ayurvedic consultation'))throw new Error('Consultation information missing from Connect');
+              if((await page.locator('#page-connect #aj-connect-consultations-title').textContent()).trim()!=='Ayurvedic Consultations')throw new Error('Consultations heading not updated');
               if(!(await page.locator('#page-reflections #aj-reading-futures-title').textContent()).includes('Room for many questions'))throw new Error('Editorial roadmap missing');
-              if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==5)throw new Error('Expected five educational roadmap themes');
+              if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==4)throw new Error('Expected four educational roadmap themes');
               if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Expressions')throw new Error('Expressions top nav label missing');
               const expressions=page.locator('#page-products');
               if((await expressions.locator('.aj-expression-card').count())!==4)throw new Error('Expressions gallery needs four creations');
@@ -136,6 +138,35 @@ jobs:
 
               if(!(await expressions.locator('#aj-expressions-gallery-title').textContent()).includes('Made with curiosity'))throw new Error('Expressions introduction missing');
               if(!(await expressions.locator('.aj-hero-subtitle').textContent()).includes('joy of creating'))throw new Error('Expressions hero missing joy of creation');
+              // The dense everyday grid is scan-friendly without dropping the nine choices.
+              if((await page.locator('#page-home .aj-dimension-grid .aj-dimension').count())!==9)throw new Error('Home everyday cards were lost');
+              const cardHeight=await page.locator('#page-home .aj-dimension-grid .aj-dimension').first().evaluate(el=>el.getBoundingClientRect().height);
+              if(cardHeight>310)throw new Error('Home cards still too tall on desktop '+cardHeight);
+              // Each main content page offers an unnumbered compact jump menu.
+              const guides=[
+                ['explore','explore-emotions-section','Mind & Emotions'],
+                ['connect','connect-consultations','Consultations'],
+                ['reflections','reflections-library','Browse articles'],
+                ['products','expression-therapy','Ayurveda & Yoga'],
+                ['today','today-choose','My moments']
+              ];
+              for(const [route,target,label] of guides){
+                await page.goto('http://127.0.0.1:8877/#/'+route,{waitUntil:'domcontentloaded'});
+                const guide=page.locator('#page-'+route+' .aj-section-guide');
+                if((await guide.count())!==1)throw new Error(route+' page is missing its section guide');
+                const targetNode=page.locator('#'+target);
+                await targetNode.evaluate(el=>{const header=document.querySelector('.site-header');window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-(header?.getBoundingClientRect().height||0)-150),behavior:'instant'});});
+                await guide.waitFor({state:'visible',timeout:5000});
+                const toggle=guide.locator('.aj-section-guide-toggle');
+                if(await guide.locator('.aj-section-guide-inner').isVisible())throw new Error(route+' guide should default closed');
+                await toggle.click();
+                const item=guide.locator('[data-guide-target="'+target+'"]');
+                if(!(await item.isVisible()))throw new Error(route+' missing '+label+' shortcut');
+                await item.click();
+                if((await toggle.getAttribute('aria-expanded'))!=='false')throw new Error(route+' guide did not close after selection');
+                if(!(await guide.locator('.aj-guide-current').textContent()).includes(label))throw new Error(route+' current section title not updated');
+              }
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               const overview = page.locator('#page-explore .aj-explore-overview');
               if(!(await overview.count()))throw new Error('Explore overview missing');
               const exploreTitle=page.locator('#page-explore h1');
@@ -191,6 +222,10 @@ jobs:
               }
               await mobile.setViewportSize({width:390,height:844});
               await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              // The phone layout is a compact, readable list of all nine wellbeing topics.
+              await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              const smallCard=await mobile.locator('#page-home .aj-dimension-grid .aj-dimension').first().evaluate(el=>el.getBoundingClientRect().height);
+              if(smallCard>225)throw new Error('Home wellbeing card is oversized on mobile '+smallCard);
               await mobile.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
               const mobileRail=mobile.locator('#page-home .aj-home-quicknav');
               await mobileRail.waitFor({state:'visible',timeout:5000});
