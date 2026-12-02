@@ -111,13 +111,15 @@ jobs:
                 const link=page.locator('#page-explore a.aj-explore-overview-card[href="#/explore/'+topic+'"]');
                 if((await link.count())!==1)throw new Error('Missing Explore entry for '+topic);
               }
-              if((await page.locator('#page-explore details.aj-explore-topic').count())!==10)throw new Error('Expected ten Explore topics after adding Yoga as Dinacharya');
+              if((await page.locator('#page-explore details.aj-explore-topic').count())!==11)throw new Error('Expected eleven Explore topics after adding Music as Therapy');
               if(await page.locator('#page-explore .topic-index').count())throw new Error('Explore accordion numbers remain');
               if(!(await page.locator('#explore-yoga-dinacharya').count()))throw new Error('Yoga as Dinacharya missing');
+              if(!(await page.locator('#page-explore .aj-explore-chapter:has(#explore-psychology) #explore-music').count()))throw new Error('Music must belong within Mind Healing chapter');
+              if(await page.locator('#page-explore .aj-explore-music').count())throw new Error('Music should not be a separate top-level chapter');
               if(!(await page.locator('#explore-yoga-therapy summary strong').textContent()).includes('Yoga as Therapy'))throw new Error('Yoga as Therapy label missing');
-              if(!(await page.locator('#page-reflections #aj-reading-series-title').textContent()).includes('Ayurvedic consultation'))throw new Error('Consultation series missing');
+              if(!(await page.locator('#page-connect #aj-connect-consultations-title').textContent()).includes('Ayurvedic consultation'))throw new Error('Consultation information missing from Connect');
               if(!(await page.locator('#page-reflections #aj-reading-futures-title').textContent()).includes('Room for many questions'))throw new Error('Editorial roadmap missing');
-              if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==4)throw new Error('Expected four educational roadmap themes');
+              if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==5)throw new Error('Expected five educational roadmap themes');
               if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Expressions')throw new Error('Expressions top nav label missing');
               const overview = page.locator('#page-explore .aj-explore-overview');
               if(!(await overview.count()))throw new Error('Explore overview missing');
