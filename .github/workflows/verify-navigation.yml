@@ -165,7 +165,7 @@ jobs:
               await mobileRail.waitFor({state:'visible',timeout:5000});
               await mobileRail.locator('.aj-home-nav-toggle').click();
               if(await mobileRail.locator('.aj-home-nav-toggle').getAttribute('aria-expanded')!=='true')throw new Error('Mobile rail did not expand');
-              await mobileRail.locator('button[data-home-section="home-wholeness-title"]'.click();
+              await mobileRail.locator('button[data-home-section="home-wholeness-title"]').click();
               await mobile.waitForTimeout(1200);
               const mobileTop=await mobile.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
               if(Math.abs(mobileTop-90)>27)throw new Error('Mobile chapter shortcut missed target '+mobileTop);
