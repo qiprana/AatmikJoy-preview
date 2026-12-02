@@ -179,6 +179,20 @@ jobs:
               }
               // The personal story belongs to its own route, linked from The Voice.
               await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
+              const fullVoice=page.locator('#page-connect .aj-voice-text');
+              if((await fullVoice.locator(':scope > p:not(.eyebrow)').count())!==6)throw new Error('Full original Voice must retain all six paragraphs');
+              const originalVoiceText=await fullVoice.textContent();
+              for(const phrase of [
+                'Yes, AatmikJoy is a website, but there is a human voice behind it.',
+                'Who are we? How should we live? Why are we here?',
+                'The habit of thinking logically, algorithmically and critically never went away.',
+                'we humans are just one other species among millions on this planet.',
+                'Many teachers, healers and people have crossed my path.',
+                'an invitation to explore that Joy Within together'
+              ]){
+                if(!originalVoiceText.includes(phrase))throw new Error('Essential original Voice missing: '+phrase);
+              }
+              if((await fullVoice.locator('.aj-voice-journey-bridge').count())!==1)throw new Error('Journey link must be a separate section after the full Voice');
               const journeyLink=page.locator('#page-connect .aj-voice-journey-link');
               if((await journeyLink.getAttribute('href'))!=='#/journey')throw new Error('The Voice does not link to My Journey');
               if(!(await journeyLink.isVisible()))throw new Error('The Voice journey invitation is hidden');
