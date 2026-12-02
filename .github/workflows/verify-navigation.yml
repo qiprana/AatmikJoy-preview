@@ -83,6 +83,8 @@ jobs:
               if(await quickNav.locator('.aj-home-quicknav-inner').isVisible())throw new Error('Expanded section list should be hidden by default');
               const railPosition=await quickNav.evaluate(el=>getComputedStyle(el).position);
               if(railPosition!=='fixed')throw new Error('Section navigation should float at the viewport edge');
+              const homeCenter=await quickNav.evaluate(el=>{const r=el.getBoundingClientRect();return r.top+r.height/2});
+              if(Math.abs(homeCenter-450)>34)throw new Error('Home chapter switcher should be vertically centered on desktop: '+homeCenter);
               await chapterToggle.click({timeout:4000});
               if(!(await purposeButton.isVisible())||!(await philosophyButton.isVisible()))throw new Error('Expanded chapter list missing');
               await philosophyButton.click({timeout:4000});
@@ -119,7 +121,12 @@ jobs:
               if(!(await page.locator('#page-explore #explore-emotions-section h2').textContent()).includes('Mind & Emotions'))throw new Error('Mind & Emotions heading missing');
               if(await page.locator('#page-explore .aj-explore-music').count())throw new Error('Music should not be a separate top-level chapter');
               if(!(await page.locator('#explore-yoga-therapy summary strong').textContent()).includes('Yoga as Therapy'))throw new Error('Yoga as Therapy label missing');
-              if((await page.locator('#page-connect #aj-connect-consultations-title').textContent()).trim()!=='Ayurvedic Consultations')throw new Error('Consultations heading not updated');
+              if((await page.locator('#page-connect #aj-connect-consultations-title').textContent()).trim()!=='Personalized Ayurveda & Yoga')throw new Error('Personalized Ayurveda & Yoga heading missing');
+              if(!(await page.locator('#page-connect #connect-consultations').textContent()).includes('Shape practices around you'))throw new Error('Personalization examples missing');
+              if(!(await page.locator('#page-connect .aj-consultations-intro').textContent()).includes('daily rhythm'))throw new Error('Individual daily rhythm copy missing');
+              const connectGuide=page.locator('#page-connect .aj-section-guide');
+              if(!(await connectGuide.locator('[data-guide-target="connect-story"]').textContent()).includes('The Voice'))throw new Error('The Voice label missing');
+              if(!(await connectGuide.locator('[data-guide-target="connect-consultations"]').textContent()).includes('Personalized wellbeing'))throw new Error('Personalized wellbeing menu label missing');
               if(!(await page.locator('#page-reflections #aj-reading-futures-title').textContent()).includes('Room for many questions'))throw new Error('Editorial roadmap missing');
               if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==4)throw new Error('Expected four educational roadmap themes');
               if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Expressions')throw new Error('Expressions top nav label missing');
@@ -145,7 +152,7 @@ jobs:
               // Each main content page offers an unnumbered compact jump menu.
               const guides=[
                 ['explore','explore-emotions-section','Mind & Emotions'],
-                ['connect','connect-consultations','Consultations'],
+                ['connect','connect-consultations','Personalized wellbeing'],
                 ['reflections','reflections-library','Browse articles'],
                 ['products','expression-therapy','Ayurveda & Yoga'],
                 ['today','today-choose','My moments']
@@ -165,6 +172,9 @@ jobs:
                 await item.click();
                 if((await toggle.getAttribute('aria-expanded'))!=='false')throw new Error(route+' guide did not close after selection');
                 if(!(await guide.locator('.aj-guide-current').textContent()).includes(label))throw new Error(route+' current section title not updated');
+                const visual=await guide.evaluate(el=>{const r=el.getBoundingClientRect();const c=getComputedStyle(el);return {center:r.top+r.height/2,radius:c.borderTopLeftRadius,background:c.backgroundColor}});
+                if(Math.abs(visual.center-450)>35)throw new Error(route+' guide should be centered like Home: '+JSON.stringify(visual));
+                if(!visual.radius.startsWith('15'))throw new Error(route+' guide does not match Home corner rounding');
               }
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               const overview = page.locator('#page-explore .aj-explore-overview');
