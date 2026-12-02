@@ -106,6 +106,12 @@ jobs:
               if((await quickNav.locator('[data-home-section]').count())!==5)throw new Error('Homepage chapter switcher should have five chapters');
               if((await quickNav.locator('.aj-chapter-count').textContent()).includes('06'))throw new Error('Old chapter total remains');
               if((await page.locator('#page-explore .aj-explore-overview-card').count())!==3)throw new Error('Moved exploration cards missing from Explore');
+              for(const topic of ['ayurveda','yoga','psychology']){
+                const link=page.locator('#page-explore a.aj-explore-overview-card[href="#/explore/'+topic+'"]');
+                if((await link.count())!==1)throw new Error('Missing Explore entry for '+topic);
+              }
+              if((await page.locator('#page-explore details.aj-explore-topic').count())!==9)throw new Error('Explore detailed topic content missing');
+              if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Expressions')throw new Error('Expressions top nav label missing');
               const overview = page.locator('#page-explore .aj-explore-overview');
               if(!(await overview.count()))throw new Error('Explore overview missing');
               const exploreTitle=page.locator('#page-explore h1');
@@ -117,11 +123,11 @@ jobs:
               const heroHeadline=page.locator('#page-home .new-home-headline');
               const heroKicker=page.locator('#page-home .aj-hero-brand');
               if(!(await heroKicker.isVisible()))throw new Error('Home hero missing AATMIKJOY brand eyebrow');
-              if((await heroHeadline.textContent()).trim()!=='Exploring the Joy of Being')throw new Error('Home hero headline changed');
+              if((await heroHeadline.textContent()).trim()!=='The Joy of Just Being')throw new Error('Home hero headline changed');
               const heroHeadlineSize=await heroHeadline.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
               if(heroHeadlineSize<48)throw new Error('Home hero title not prominent on desktop: '+heroHeadlineSize);
               if(await page.locator('#page-home .aj-hero-logo').count())throw new Error('Oversized repeated home logo remains');
-              for(const [pageName,pageId] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Products','#page-products']]){
+              for(const [pageName,pageId] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Expressions','#page-products']]){
                 await page.locator('#primary-nav').getByRole('link',{name:pageName,exact:true}).click({timeout:4000});
                 await page.locator(pageId).waitFor({state:'visible',timeout:5000});
                 if(!(await page.locator(pageId+' .aj-hero-brand').isVisible()))throw new Error(pageName+' missing editorial eyebrow');
@@ -130,7 +136,7 @@ jobs:
               await page.locator('#primary-nav').getByRole('link',{name:'Home',exact:true}).click({timeout:4000});
 
 
-              for(const [label,id] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Products','#page-products'],['Home','#page-home']]){
+              for(const [label,id] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Expressions','#page-products'],['Home','#page-home']]){
                 await page.locator('#primary-nav').getByRole('link',{name:label,exact:true}).click({timeout:4000});
                 await visible(id);
               }
