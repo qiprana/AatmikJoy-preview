@@ -56,6 +56,20 @@ jobs:
               if(!heroBG.includes('gradient') || heroBG.includes('url('))throw new Error('Home hero should use sunlight gradients, not a photo');
               console.log('PASS: horizontal desktop tagline, readable font and image-free home gradient');
 
+              // Homepage quick navigation to key sections.
+              const quickNav=page.locator('#page-home .aj-home-quicknav');
+              if(!(await quickNav.isVisible()))throw new Error('Homepage section shortcuts are missing');
+              const purposeButton=quickNav.getByRole('button',{name:'Our purpose'});
+              const philosophyButton=quickNav.getByRole('button',{name:'Core philosophy'});
+              if(!(await purposeButton.isVisible()) || !(await philosophyButton.isVisible()))throw new Error('Purpose / philosophy shortcuts missing');
+              const exploreTitle=page.locator('#page-explore h1');
+              if(!(await exploreTitle.textContent()).includes('explore together?'))throw new Error('Explore heading did not update');
+              const homeSize=await page.locator('#page-home .new-home-headline').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+              if(homeSize>66)throw new Error('Home headline is still oversized: '+homeSize);
+              const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>getComputedStyle(el).backgroundImage);
+              if(!purposeBackground.includes('gradient'))throw new Error('Purpose section missing light gradient');
+
+
               const heroHeadline=page.locator('#page-home .new-home-headline');
               const heroKicker=page.locator('#page-home .aj-hero-brand');
               if(!(await heroKicker.isVisible()))throw new Error('Home hero missing AATMIKJOY brand eyebrow');
