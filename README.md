@@ -127,3 +127,5 @@ Preview navigation redesign (2026-12-01): replaced the always-expanded 'On this 
 Preview adjustment (2026-12-01): moved complete 'What we explore' overview and three cards from Home to Explore immediately after the hero, preserved their content and styled responsive cards. Home floating chapter switcher now has five targets, with 'Wellbeing' replacing 'Whole-person wellbeing'. Lightened cream base to near-white ivory and softened the peach/sage blends. Production unchanged.
 
 Preview QA (2026-12-01): browser checks now use exact section-target selectors for the compact switcher instead of ambiguous button accessible names. What We Explore moved to Explore, five home chapters remain, Wellbeing shortcut renamed, and nearly white cream gradient lightened. Production unchanged.
+
+Preview copy refinement (2026-12-01): homepage invitation now reads 'An invitation to deepen your connection to yourself, nature, and life itself.' Hero description and metadata updated in the review source branch; production unchanged.
