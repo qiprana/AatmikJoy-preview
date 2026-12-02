@@ -260,6 +260,10 @@ jobs:
                 if(overflow.scroll>overflow.viewport+3)throw new Error('Journey horizontal overflow at '+width+': '+JSON.stringify(overflow));
                 if(!(await mobile.locator('#page-journey h1').isVisible()))throw new Error('Journey heading hidden on '+width);
                 const details=mobile.locator('#page-journey .aj-journey-credential-details');
+                // A browser may restore the open state when revisiting the same URL
+                // at a new viewport width. Start each interaction from a known state.
+                await details.evaluate(el=>{el.open=false});
+                if(await details.evaluate(el=>el.open))throw new Error('Unable to reset credential disclosure at '+width);
                 await details.locator('summary').click();
                 if(!(await details.evaluate(el=>el.open)))throw new Error('Mobile certification accordion failed at '+width);
               }
