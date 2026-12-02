@@ -151,6 +151,7 @@ jobs:
               if(cardHeight>310)throw new Error('Home cards still too tall on desktop '+cardHeight);
               // Each main content page offers an unnumbered compact jump menu.
               const guides=[
+                ['journey','journey-learning','Learning & certifications'],
                 ['explore','explore-emotions-section','Mind & Emotions'],
                 ['connect','connect-consultations','Personalized wellbeing'],
                 ['reflections','reflections-library','Browse articles'],
@@ -176,6 +177,26 @@ jobs:
                 if(Math.abs(visual.center-450)>35)throw new Error(route+' guide should be centered like Home: '+JSON.stringify(visual));
                 if(!visual.radius.startsWith('15'))throw new Error(route+' guide does not match Home corner rounding');
               }
+              // The personal story belongs to its own route, linked from The Voice.
+              await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
+              const journeyLink=page.locator('#page-connect .aj-voice-journey-link');
+              if((await journeyLink.getAttribute('href'))!=='#/journey')throw new Error('The Voice does not link to My Journey');
+              if(!(await journeyLink.isVisible()))throw new Error('The Voice journey invitation is hidden');
+              await journeyLink.click();
+              await page.locator('#page-journey').waitFor({state:'visible',timeout:5000});
+              if(!(await page.title()).includes('My Journey'))throw new Error('My Journey route has incorrect browser title');
+              if((await page.locator('#primary-nav a[data-nav="connect"]').getAttribute('aria-current'))!=='page')throw new Error('Connect not selected for My Journey');
+              const journey=page.locator('#page-journey');
+              if((await journey.locator('h1').textContent()).trim()!=='My Journey of Learning & Healing')throw new Error('Journey hero title missing');
+              if(!(await journey.textContent()).includes('What began as a search for my own healing became a journey of endless curiosity'))throw new Error('Approved story opening missing');
+              if(!(await journey.textContent()).includes('popping Tylenol like candy'))throw new Error('Personal voice anecdote missing');
+              if(!(await journey.locator('a[href="https://basavaacuacademy.com/"]').count()))throw new Error('Basava Acu Academy link missing');
+              const learning=journey.locator('.aj-journey-credential-details');
+              if(await learning.evaluate(el=>el.open))throw new Error('Certifications must start collapsed');
+              await learning.locator('summary').click();
+              if(!(await learning.evaluate(el=>el.open)))throw new Error('Certifications cannot be expanded');
+              if(!(await learning.textContent()).includes('currently pursuing'))throw new Error('Continuing training not clearly identified');
+              if((await journey.locator('a.aj-journey-return').getAttribute('href'))!=='#/connect')throw new Error('Missing return to Connect');
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               const overview = page.locator('#page-explore .aj-explore-overview');
               if(!(await overview.count()))throw new Error('Explore overview missing');
@@ -229,6 +250,18 @@ jobs:
                 if(await mobile.locator('#menu-toggle').isVisible())throw new Error('Mobile menu button should not be necessary at '+width);
                 const dims=await mobile.evaluate(()=>({page:document.documentElement.scrollWidth,view:window.innerWidth}));
                 if(dims.page > dims.view+3)throw new Error('Horizontal page overflow at '+width+': '+JSON.stringify(dims));
+              }
+              // The personal journey remains comfortably readable at narrow widths.
+              for(const width of [320,390,768]){
+                await mobile.setViewportSize({width,height:844});
+                await mobile.goto('http://127.0.0.1:8877/#/journey',{waitUntil:'domcontentloaded'});
+                await mobile.locator('#page-journey').waitFor({state:'visible',timeout:5000});
+                const overflow=await mobile.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:window.innerWidth}));
+                if(overflow.scroll>overflow.viewport+3)throw new Error('Journey horizontal overflow at '+width+': '+JSON.stringify(overflow));
+                if(!(await mobile.locator('#page-journey h1').isVisible()))throw new Error('Journey heading hidden on '+width);
+                const details=mobile.locator('#page-journey .aj-journey-credential-details');
+                await details.locator('summary').click();
+                if(!(await details.evaluate(el=>el.open)))throw new Error('Mobile certification accordion failed at '+width);
               }
               await mobile.setViewportSize({width:390,height:844});
               await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
