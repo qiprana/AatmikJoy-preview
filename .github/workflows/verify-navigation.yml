@@ -127,6 +127,16 @@ jobs:
               const connectGuide=page.locator('#page-connect .aj-section-guide');
               if(!(await connectGuide.locator('[data-guide-target="connect-story"]').textContent()).includes('The Voice'))throw new Error('The Voice label missing');
               if(!(await connectGuide.locator('[data-guide-target="connect-consultations"]').textContent()).includes('Personalized wellbeing'))throw new Error('Personalized wellbeing menu label missing');
+              const consultationGuide=page.locator('#page-connect #connect-consultation-guide');
+              if((await consultationGuide.count())!==1)throw new Error('Consultation experience section missing');
+              if((await consultationGuide.locator('.aj-consultation-guide-item').count())!==4)throw new Error('Expected four consultation topics');
+              for(const label of ['How can you prepare?','What happens during a consultation?','What might an assessment consider?','How does guidance become everyday practice?']){
+                if(!(await consultationGuide.textContent()).includes(label))throw new Error('Consultation topic missing: '+label);
+              }
+              if(!(await consultationGuide.textContent()).includes('medications, and supplements'))throw new Error('Preparation information missing');
+              if(!(await consultationGuide.textContent()).includes('capacity, comfort, and intentions'))throw new Error('Yoga personalization guidance missing');
+              if(!(await connectGuide.locator('[data-guide-target="connect-consultation-guide"]').textContent()).includes('Consultations'))throw new Error('Consultations page shortcut missing');
+
               if(!(await page.locator('#page-reflections #aj-reading-futures-title').textContent()).includes('Room for many questions'))throw new Error('Editorial roadmap missing');
               if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==4)throw new Error('Expected four educational roadmap themes');
               if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Expressions')throw new Error('Expressions top nav label missing');
@@ -280,6 +290,14 @@ jobs:
                 if(await details.evaluate(el=>el.open))throw new Error('Unable to reset credential disclosure at '+width);
                 await details.locator('summary').click();
                 if(!(await details.evaluate(el=>el.open)))throw new Error('Mobile certification accordion failed at '+width);
+              }
+              for(const width of [320,390,768]){
+                await mobile.setViewportSize({width,height:844});
+                await mobile.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
+                await mobile.locator('#page-connect').waitFor({state:'visible',timeout:5000});
+                const dims=await mobile.evaluate(()=>({scroll:document.documentElement.scrollWidth,view:innerWidth}));
+                if(dims.scroll>dims.view+3)throw new Error('Consultation guide horizontal overflow at '+width+': '+JSON.stringify(dims));
+                if(!(await mobile.locator('#connect-consultation-guide-title').isVisible()))throw new Error('Consultation guide heading hidden at '+width);
               }
               await mobile.setViewportSize({width:390,height:844});
               await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
