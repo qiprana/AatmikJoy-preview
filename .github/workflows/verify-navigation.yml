@@ -175,6 +175,22 @@ jobs:
               const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true});
               mobile.on('pageerror',e=>{console.error('MOBILE JS ERROR:',e.message);problems.push(e.message)});
               await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'networkidle'});
+              // Mobile navigation is now permanently visible, no menu tap required.
+              for(const width of [320,375,390,430,768,900]){
+                await mobile.setViewportSize({width,height:844});
+                await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+                for(const label of ['Home','Explore','Reflections','Connect','Expressions']){
+                  const link=mobile.locator('#primary-nav').getByRole('link',{name:label,exact:true});
+                  if(!(await link.isVisible()))throw new Error('Navigation not immediately visible at '+width+': '+label);
+                  const box=await link.boundingBox();
+                  if(!box || box.x<0 || box.x+box.width>width+2)throw new Error('Mobile navigation outside viewport at '+width+': '+label);
+                }
+                if(await mobile.locator('#menu-toggle').isVisible())throw new Error('Mobile menu button should not be necessary at '+width);
+                const dims=await mobile.evaluate(()=>({page:document.documentElement.scrollWidth,view:window.innerWidth}));
+                if(dims.page > dims.view+3)throw new Error('Horizontal page overflow at '+width+': '+JSON.stringify(dims));
+              }
+              await mobile.setViewportSize({width:390,height:844});
+              await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               await mobile.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
               const mobileRail=mobile.locator('#page-home .aj-home-quicknav');
               await mobileRail.waitFor({state:'visible',timeout:5000});
@@ -183,12 +199,17 @@ jobs:
               await mobileRail.locator('button[data-home-section="home-wholeness-title"]').click();
               await mobile.waitForTimeout(1200);
               const mobileTop=await mobile.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
-              if(Math.abs(mobileTop-90)>27)throw new Error('Mobile chapter shortcut missed target '+mobileTop);
+              const mobileHeaderHeight=await mobile.locator('.site-header').evaluate(el=>el.getBoundingClientRect().height);
+              if(Math.abs(mobileTop-(mobileHeaderHeight+9))>30)throw new Error('Mobile chapter shortcut missed target '+mobileTop+' header '+mobileHeaderHeight);
               if(await mobileRail.locator('.aj-home-nav-toggle').getAttribute('aria-expanded')!=='false')throw new Error('Mobile rail did not close after chapter selection');
               await mobile.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-              await mobile.locator('#menu-toggle').click({timeout:4000});
               await mobile.locator('#primary-nav').getByRole('link',{name:'Explore',exact:true}).click({timeout:4000});
               await mobile.locator('#page-explore').waitFor({state:'visible',timeout:5000});
+              for(const [hash,selector] of [['#/reflections','#page-reflections'],['#/connect','#page-connect'],['#/products','#page-products']]){
+                await mobile.goto('http://127.0.0.1:8877/'+hash,{waitUntil:'domcontentloaded'});
+                await mobile.locator(selector).waitFor({state:'visible',timeout:5000});
+                if(!(await mobile.locator('#primary-nav').getByRole('link',{name:hash==='#/products'?'Expressions':hash==='#/connect'?'Connect':'Reflections',exact:true}).isVisible()))throw new Error('Mobile tabs disappeared on '+hash);
+              }
               console.log('PASS: desktop and mobile navigation, filters, story links, no JavaScript errors');
             } finally {
               await browser.close();
