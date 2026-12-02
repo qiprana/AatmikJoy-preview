@@ -73,8 +73,8 @@ jobs:
 
               // Floating rail appears after the hero and always targets the intended chapter.
               const quickNav=page.locator('#page-home .aj-home-quicknav');
-              const purposeButton=quickNav.getByRole('button',{name:'Why AatmikJoy'});
-              const philosophyButton=quickNav.getByRole('button',{name:'Wellbeing'});
+              const purposeButton=quickNav.locator('button[data-home-section="home-purpose-title"]');
+              const philosophyButton=quickNav.locator('button[data-home-section="home-wholeness-title"]';
               await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
               await quickNav.waitFor({state:'visible',timeout:5000});
               const chapterToggle=quickNav.locator('.aj-home-nav-toggle');
@@ -150,7 +150,7 @@ jobs:
               await mobileRail.waitFor({state:'visible',timeout:5000});
               await mobileRail.locator('.aj-home-nav-toggle').click();
               if(await mobileRail.locator('.aj-home-nav-toggle').getAttribute('aria-expanded')!=='true')throw new Error('Mobile rail did not expand');
-              await mobileRail.getByRole('button',{name:'Wellbeing'}).click();
+              await mobileRail.locator('button[data-home-section="home-wholeness-title"]'.click();
               await mobile.waitForTimeout(1200);
               const mobileTop=await mobile.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
               if(Math.abs(mobileTop-90)>27)throw new Error('Mobile chapter shortcut missed target '+mobileTop);
