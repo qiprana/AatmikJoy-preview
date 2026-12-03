@@ -215,6 +215,8 @@ jobs:
               if(!(await journey.textContent()).includes('What began as a search for my own healing became a journey of endless curiosity'))throw new Error('Approved story opening missing');
               if(!(await journey.textContent()).includes('popping Tylenol like candy'))throw new Error('Personal voice anecdote missing');
               if(!(await journey.locator('a[href="https://basavaacuacademy.com/"]').count()))throw new Error('Basava Acu Academy link missing');
+              if(!(await journey.locator('#journey-beginning').textContent()).includes('Acupuncture & Acupressure'))throw new Error('Full Acupuncture & Acupressure training name missing in journey');
+              if(!(await journey.locator('.aj-journey-credential-content').textContent()).includes('Acupuncture & Acupressure:'))throw new Error('Updated Acupuncture & Acupressure qualification name missing');
               const learning=journey.locator('.aj-journey-credential-details');
               if(await learning.evaluate(el=>el.open))throw new Error('Certifications must start collapsed');
               await learning.locator('summary').click();
