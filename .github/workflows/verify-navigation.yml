@@ -166,10 +166,13 @@ jobs:
                   const content=document.querySelector('#page-connect .aj-connect-preparing-layout').getBoundingClientRect();
                   const personal=document.querySelector('#page-connect .aj-connect-consultations-layout').getBoundingClientRect();
                   const reverence=document.querySelector('#page-connect .aj-wisdom-acknowledgement').getBoundingClientRect();
-                  return {railLeft:rail.left,contentRight:content.right,personalRight:personal.right,reverenceRight:reverence.right};
+                  const invitationLabel=document.querySelector('#page-connect .aj-contact-label').getBoundingClientRect();
+                  const personalizationLabel=document.querySelector('#page-connect .aj-consultations-questions > p').getBoundingClientRect();
+                  return {railLeft:rail.left,contentRight:content.right,personalRight:personal.right,reverenceRight:reverence.right,contactLabelLeft:invitationLabel.left,personalLabelLeft:personalizationLabel.left};
                 });
                 if(positions.contentRight>positions.railLeft-6)throw new Error('Centered menu overlaps content at '+width+': '+JSON.stringify(positions));
                 if(positions.personalRight>positions.railLeft-6||positions.reverenceRight>positions.railLeft-6)throw new Error('Centered guide overlaps Personalized Wellbeing at '+width+': '+JSON.stringify(positions));
+                if(Math.abs(positions.contactLabelLeft-positions.personalLabelLeft)>3)throw new Error('Write To Me and personalization labels are not aligned at '+width+': '+JSON.stringify(positions));
               }
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
@@ -241,7 +244,7 @@ jobs:
               await openVoice.click();
               await page.locator('#page-voice').waitFor({state:'visible',timeout:5000});
               if(!(await page.title()).includes('The Voice'))throw new Error('The Voice needs its own browser page title');
-              if((await page.locator('#primary-nav a[data-nav="connect"]').getAttribute('aria-current'))!=='page')throw new Error('Connect should be active on The Voice page');
+              if((await page.locator('#primary-nav a[data-nav="voice"]').getAttribute('aria-current'))!=='page')throw new Error('Voice tab should be active on The Voice page');
               const fullVoice=page.locator('#page-voice .aj-voice-text');
               if((await fullVoice.locator(':scope > p:not(.eyebrow)').count())!==6)throw new Error('Full original Voice must retain all six paragraphs');
               const originalVoiceText=await fullVoice.textContent();
