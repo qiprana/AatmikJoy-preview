@@ -125,7 +125,7 @@ jobs:
               if(!(await page.locator('#page-connect #connect-consultations').textContent()).includes('Shape practices around you'))throw new Error('Personalization examples missing');
               if(!(await page.locator('#page-connect .aj-consultations-intro').textContent()).includes('daily rhythm'))throw new Error('Individual daily rhythm copy missing');
               const connectGuide=page.locator('#page-connect .aj-section-guide');
-              if(!(await connectGuide.locator('[data-guide-target="connect-story"]').textContent()).includes('The Voice'))throw new Error('The Voice label missing');
+              if(!(await connectGuide.locator('[data-guide-target="connect-invitation"]').textContent()).includes('Invitation'))throw new Error('Invitation floating menu label missing');
               if(!(await connectGuide.locator('[data-guide-target="connect-consultations"]').textContent()).includes('Personalized wellbeing'))throw new Error('Personalized wellbeing menu label missing');
               const together=page.locator('#page-connect #connect-consultation-guide');
               if((await together.count())!==1)throw new Error('How We Explore Together section missing');
@@ -215,9 +215,25 @@ jobs:
                 if(Math.abs(visual.center-450)>35)throw new Error(route+' guide should be centered like Home: '+JSON.stringify(visual));
                 if(!visual.radius.startsWith('15'))throw new Error(route+' guide does not match Home corner rounding');
               }
-              // The personal story belongs to its own route, linked from The Voice.
+              // An Open Invitation is the first section; the complete original Voice lives on its own page.
               await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
-              const fullVoice=page.locator('#page-connect .aj-voice-text');
+              const invitation=page.locator('#page-connect #connect-invitation');
+              if((await invitation.count())!==1)throw new Error('Open Invitation missing from Connect');
+              if((await invitation.locator('#connect-invitation-title').textContent()).trim()!=='There is always room for conversation.')throw new Error('Invitation headline changed');
+              const firstSection=await page.locator('#page-connect > section').first().getAttribute('id');
+              if(firstSection!=='connect-invitation')throw new Error('Open Invitation must be the first Connect content section');
+              if((await invitation.locator('a.aj-contact-email').getAttribute('href'))!=='mailto:aatmikjoy.me@gmail.com')throw new Error('Email contact link missing');
+              if(!(await invitation.textContent()).includes('A thought, a question, a reflection or a story can be a beginning.'))throw new Error('Original invitation prose changed');
+              if((await page.locator('#page-connect').textContent()).includes('Contact details will be added when they are ready.'))throw new Error('Obsolete contact placeholder remains');
+              if((await page.locator('#page-connect').textContent()).includes('Appointments cannot be booked through this preview.'))throw new Error('Obsolete preview appointment notice remains');
+              if(await page.locator('#page-connect .aj-voice-section').count())throw new Error('Full Voice must be on its own page, not Connect');
+              const openVoice=invitation.getByRole('link',{name:'Read The Voice'});
+              if((await openVoice.getAttribute('href'))!=='#/voice')throw new Error('Voice page link missing from invitation');
+              await openVoice.click();
+              await page.locator('#page-voice').waitFor({state:'visible',timeout:5000});
+              if(!(await page.title()).includes('The Voice'))throw new Error('The Voice needs its own browser page title');
+              if((await page.locator('#primary-nav a[data-nav="connect"]').getAttribute('aria-current'))!=='page')throw new Error('Connect should be active on The Voice page');
+              const fullVoice=page.locator('#page-voice .aj-voice-text');
               if((await fullVoice.locator(':scope > p:not(.eyebrow)').count())!==6)throw new Error('Full original Voice must retain all six paragraphs');
               const originalVoiceText=await fullVoice.textContent();
               for(const phrase of [
@@ -230,9 +246,9 @@ jobs:
               ]){
                 if(!originalVoiceText.includes(phrase))throw new Error('Essential original Voice missing: '+phrase);
               }
-              if((await fullVoice.locator('.aj-voice-journey-bridge').count())!==1)throw new Error('Journey link must be a separate section after the full Voice');
-              const journeyLink=page.locator('#page-connect .aj-voice-journey-link');
-              if((await journeyLink.getAttribute('href'))!=='#/journey')throw new Error('The Voice does not link to My Journey');
+              if((await fullVoice.locator('.aj-voice-journey-bridge').count())!==1)throw new Error('Journey link must follow the complete original Voice');
+              const journeyLink=page.locator('#page-voice .aj-voice-journey-link');
+              if((await journeyLink.getAttribute('href'))!=='#/journey')throw new Error('The Voice must link to My Journey');
               if(!(await journeyLink.isVisible()))throw new Error('The Voice journey invitation is hidden');
               await journeyLink.click();
               await page.locator('#page-journey').waitFor({state:'visible',timeout:5000});
@@ -311,6 +327,17 @@ jobs:
                 if(await mobile.locator('#menu-toggle').isVisible())throw new Error('Mobile menu button should not be necessary at '+width);
                 const dims=await mobile.evaluate(()=>({page:document.documentElement.scrollWidth,view:window.innerWidth}));
                 if(dims.page > dims.view+3)throw new Error('Horizontal page overflow at '+width+': '+JSON.stringify(dims));
+              }
+              // Invitation and Voice must be readable without horizontal overflow on phones.
+              for(const width of [320,390,768]){
+                await mobile.setViewportSize({width,height:844});
+                for(const route of ['connect','voice']){
+                  await mobile.goto('http://127.0.0.1:8877/#/'+route,{waitUntil:'domcontentloaded'});
+                  await mobile.locator('#page-'+route).waitFor({state:'visible',timeout:5000});
+                  const dimensions=await mobile.evaluate(()=>({page:document.documentElement.scrollWidth,view:window.innerWidth}));
+                  if(dimensions.page>dimensions.view+3)throw new Error(route+' has horizontal overflow at '+width+': '+JSON.stringify(dimensions));
+                }
+                if(!(await mobile.locator('#page-voice h1').isVisible()))throw new Error('The Voice hero hidden at '+width);
               }
               // The personal journey remains comfortably readable at narrow widths.
               for(const width of [320,390,768]){
