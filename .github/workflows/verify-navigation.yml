@@ -121,21 +121,49 @@ jobs:
               if(!(await page.locator('#page-explore #explore-emotions-section h2').textContent()).includes('Mind & Emotions'))throw new Error('Mind & Emotions heading missing');
               if(await page.locator('#page-explore .aj-explore-music').count())throw new Error('Music should not be a separate top-level chapter');
               if(!(await page.locator('#explore-yoga-therapy summary strong').textContent()).includes('Yoga as Therapy'))throw new Error('Yoga as Therapy label missing');
-              if((await page.locator('#page-connect #aj-connect-consultations-title').textContent()).trim()!=='Personalized Ayurveda & Yoga')throw new Error('Personalized Ayurveda & Yoga heading missing');
+              if((await page.locator('#page-connect #aj-connect-consultations-title').textContent()).trim()!=='Personalized Wellbeing')throw new Error('Personalized Wellbeing heading missing');
               if(!(await page.locator('#page-connect #connect-consultations').textContent()).includes('Shape practices around you'))throw new Error('Personalization examples missing');
               if(!(await page.locator('#page-connect .aj-consultations-intro').textContent()).includes('daily rhythm'))throw new Error('Individual daily rhythm copy missing');
               const connectGuide=page.locator('#page-connect .aj-section-guide');
               if(!(await connectGuide.locator('[data-guide-target="connect-story"]').textContent()).includes('The Voice'))throw new Error('The Voice label missing');
               if(!(await connectGuide.locator('[data-guide-target="connect-consultations"]').textContent()).includes('Personalized wellbeing'))throw new Error('Personalized wellbeing menu label missing');
-              const consultationGuide=page.locator('#page-connect #connect-consultation-guide');
-              if((await consultationGuide.count())!==1)throw new Error('Consultation experience section missing');
-              if((await consultationGuide.locator('.aj-consultation-guide-item').count())!==4)throw new Error('Expected four consultation topics');
-              for(const label of ['How can you prepare?','What happens during a consultation?','What might an assessment consider?','How does guidance become everyday practice?']){
-                if(!(await consultationGuide.textContent()).includes(label))throw new Error('Consultation topic missing: '+label);
+              const together=page.locator('#page-connect #connect-consultation-guide');
+              if((await together.count())!==1)throw new Error('How We Explore Together section missing');
+              if((await together.locator('#connect-consultation-guide-title').textContent()).trim()!=='How We Explore Together')throw new Error('Exploration heading not updated');
+              if((await together.locator('.aj-together-stage').count())!==3)throw new Error('Expected three concise exploration stages');
+              for(const heading of ['Your Story','Exploring Together','Finding Your Rhythm']){
+                if(!(await together.textContent()).includes(heading))throw new Error('Exploration stage missing: '+heading);
               }
-              if(!(await consultationGuide.textContent()).includes('medications, and supplements'))throw new Error('Preparation information missing');
-              if(!(await consultationGuide.textContent()).includes('capacity, comfort, and intentions'))throw new Error('Yoga personalization guidance missing');
-              if(!(await connectGuide.locator('[data-guide-target="connect-consultation-guide"]').textContent()).includes('Consultations'))throw new Error('Consultations page shortcut missing');
+              if((await connectGuide.locator('[data-guide-target="connect-consultation-guide"]').textContent()).trim()!=='Explore together')throw new Error('Floating menu must say Explore together');
+              if((await together.locator('.aj-consultation-guide-item').count()))throw new Error('Old four-question layout still present');
+              const prepare=together.locator('.aj-prepare-details');
+              if((await prepare.count())!==1)throw new Error('Preparing for Our Conversation disclosure missing');
+              if(await prepare.evaluate(el=>el.open))throw new Error('Preparation section should start closed');
+              await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
+              await page.locator('#page-connect').waitFor({state:'visible',timeout:5000});
+              const prepNow=page.locator('#page-connect .aj-prepare-details');
+              await prepNow.locator('summary').click();
+              if(!(await prepNow.evaluate(el=>el.open)))throw new Error('Preparation disclosure did not open');
+              const preparationText=await prepNow.textContent();
+              if(!preparationText.includes('current medications, supplements'))throw new Error('Practical preparation details missing');
+              await prepNow.locator('summary').click();
+              if(await prepNow.evaluate(el=>el.open))throw new Error('Preparation disclosure did not close');
+              // The centered floating menu must not sit over the Connect reading columns.
+              for(const width of [1150,1200,1440,1650]){
+                await page.setViewportSize({width,height:900});
+                await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
+                await page.locator('#connect-consultation-guide').scrollIntoViewIfNeeded();
+                const floatGuide=page.locator('#page-connect .aj-section-guide');
+                await floatGuide.waitFor({state:'visible',timeout:5000});
+                const positions=await page.evaluate(()=>{
+                  const rail=document.querySelector('#page-connect .aj-section-guide').getBoundingClientRect();
+                  const content=document.querySelector('#page-connect .aj-explore-together-stages').getBoundingClientRect();
+                  return {railLeft:rail.left,contentRight:content.right};
+                });
+                if(positions.contentRight>positions.railLeft-6)throw new Error('Centered menu overlaps content at '+width+': '+JSON.stringify(positions));
+              }
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
 
               if(!(await page.locator('#page-reflections #aj-reading-futures-title').textContent()).includes('Room for many questions'))throw new Error('Editorial roadmap missing');
               if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==4)throw new Error('Expected four educational roadmap themes');
@@ -305,8 +333,12 @@ jobs:
                 await mobile.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
                 await mobile.locator('#page-connect').waitFor({state:'visible',timeout:5000});
                 const dims=await mobile.evaluate(()=>({scroll:document.documentElement.scrollWidth,view:innerWidth}));
-                if(dims.scroll>dims.view+3)throw new Error('Consultation guide horizontal overflow at '+width+': '+JSON.stringify(dims));
-                if(!(await mobile.locator('#connect-consultation-guide-title').isVisible()))throw new Error('Consultation guide heading hidden at '+width);
+                if(dims.scroll>dims.view+3)throw new Error('Explore Together horizontal overflow at '+width+': '+JSON.stringify(dims));
+                if(!(await mobile.locator('#connect-consultation-guide-title').isVisible()))throw new Error('Explore Together heading hidden at '+width);
+                const details=mobile.locator('#page-connect .aj-prepare-details');
+                await details.evaluate(el=>{el.open=false});
+                await details.locator('summary').click();
+                if(!(await details.evaluate(el=>el.open)))throw new Error('Preparation disclosure not functional on '+width);
               }
               await mobile.setViewportSize({width:390,height:844});
               await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
