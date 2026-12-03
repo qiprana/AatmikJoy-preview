@@ -155,7 +155,7 @@ jobs:
               await prepNow.locator('summary').click();
               if(await prepNow.evaluate(el=>el.open))throw new Error('Preparation disclosure did not close');
               // The centered floating menu must not sit over the Connect reading columns.
-              for(const width of [1150,1200,1440,1650]){
+              for(const width of [1150,1200,1440,1650,1920,2048]){
                 await page.setViewportSize({width,height:900});
                 await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
                 await page.locator('#connect-consultation-guide').scrollIntoViewIfNeeded();
