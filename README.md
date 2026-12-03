@@ -159,3 +159,5 @@ Consultation experience added to preview (2026-12-02): preserved Personalized Ay
 Certifications layout update (2026-12-02): moved Ayurvedic Nutritionist (studies with Nidhi Pandya) and Advanced Ayurvedic Practitioner (Kerala Ayurveda Academy — currently pursuing) from Courses, Learning & Continuing Studies into Formal Training & Certifications on My Journey, preserving both links and the clearly marked in-progress status. Other story content and production unchanged. Browser QA confirms sections and placements.
 
 Preview terminology update (2026-12-02): in My Journey, changed Acupuncture to Acupuncture & Acupressure in both opening story and Formal Training & Certifications, preserving Dr. K. Basavaraj, Basava Acu Academy and the original links. Production unchanged.
+
+Preview editorial refinement (2026-12-02): removed 'from around the world' from the My Journey narrative and the Continuing Studies Ayurveda line, without altering other approved copy, qualification labels or links. Production unchanged.
