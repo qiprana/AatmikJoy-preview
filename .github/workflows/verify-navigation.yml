@@ -127,18 +127,15 @@ jobs:
               const connectGuide=page.locator('#page-connect .aj-section-guide');
               if(!(await connectGuide.locator('[data-guide-target="connect-invitation"]').textContent()).includes('Invitation'))throw new Error('Invitation floating menu label missing');
               if(!(await connectGuide.locator('[data-guide-target="connect-consultations"]').textContent()).includes('Personalized wellbeing'))throw new Error('Personalized wellbeing menu label missing');
-              const together=page.locator('#page-connect #connect-consultation-guide');
-              if((await together.count())!==1)throw new Error('How We Explore Together section missing');
-              if((await together.locator('#connect-consultation-guide-title').textContent()).trim()!=='How We Explore Together')throw new Error('Exploration heading not updated');
-              if((await together.locator('.aj-together-stage').count())!==3)throw new Error('Expected three concise exploration stages');
-              for(const heading of ['Your Story','Exploring Together','Finding Your Rhythm']){
-                if(!(await together.textContent()).includes(heading))throw new Error('Exploration stage missing: '+heading);
-              }
-              if((await connectGuide.locator('[data-guide-target="connect-consultation-guide"]').textContent()).trim()!=='Explore together')throw new Error('Floating menu must say Explore together');
-              if((await together.locator('.aj-consultation-guide-item').count()))throw new Error('Old four-question layout still present');
-              const prepare=together.locator('.aj-prepare-details');
-              if((await prepare.count())!==1)throw new Error('Preparing for Our Conversation disclosure missing');
-              if(await prepare.evaluate(el=>el.open))throw new Error('Preparation section should start closed');
+              const preparing=page.locator('#page-connect #connect-consultation-guide');
+              if((await preparing.count())!==1)throw new Error('Preparation section missing');
+              if((await preparing.locator('#connect-consultation-guide-title').textContent()).trim()!=='Preparing for Our Conversation')throw new Error('Preparation heading missing');
+              if(await preparing.locator('.aj-together-stage').count())throw new Error('Duplicative three-card exploration grid still present');
+              if(await page.locator('#page-connect .aj-explore-together').count())throw new Error('Obsolete exploration section not removed');
+              if((await connectGuide.locator('[data-guide-target="connect-consultation-guide"]').textContent()).trim()!=='Preparing')throw new Error('Floating menu must say Preparing');
+              const prepare=preparing.locator('.aj-prepare-details');
+              if((await prepare.count())!==1)throw new Error('Preparation accordion missing');
+              if(await prepare.evaluate(el=>el.open))throw new Error('Preparation accordion should start collapsed');
               await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
               await page.locator('#page-connect').waitFor({state:'visible',timeout:5000});
               const prepNow=page.locator('#page-connect .aj-prepare-details');
@@ -157,7 +154,7 @@ jobs:
                 await floatGuide.waitFor({state:'visible',timeout:5000});
                 const positions=await page.evaluate(()=>{
                   const rail=document.querySelector('#page-connect .aj-section-guide').getBoundingClientRect();
-                  const content=document.querySelector('#page-connect .aj-explore-together-stages').getBoundingClientRect();
+                  const content=document.querySelector('#page-connect .aj-connect-preparing-layout').getBoundingClientRect();
                   return {railLeft:rail.left,contentRight:content.right};
                 });
                 if(positions.contentRight>positions.railLeft-6)throw new Error('Centered menu overlaps content at '+width+': '+JSON.stringify(positions));
@@ -360,8 +357,8 @@ jobs:
                 await mobile.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
                 await mobile.locator('#page-connect').waitFor({state:'visible',timeout:5000});
                 const dims=await mobile.evaluate(()=>({scroll:document.documentElement.scrollWidth,view:innerWidth}));
-                if(dims.scroll>dims.view+3)throw new Error('Explore Together horizontal overflow at '+width+': '+JSON.stringify(dims));
-                if(!(await mobile.locator('#connect-consultation-guide-title').isVisible()))throw new Error('Explore Together heading hidden at '+width);
+                if(dims.scroll>dims.view+3)throw new Error('Connect preparation horizontal overflow at '+width+': '+JSON.stringify(dims));
+                if(!(await mobile.locator('#connect-consultation-guide-title').isVisible()))throw new Error('Preparing for Our Conversation heading hidden at '+width);
                 const details=mobile.locator('#page-connect .aj-prepare-details');
                 await details.evaluate(el=>{el.open=false});
                 await details.locator('summary').click();
