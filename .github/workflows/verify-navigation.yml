@@ -114,9 +114,9 @@ jobs:
               if(purposeBackground.image===philosophyBackground.image)throw new Error('Sage and peach sections should have distinct gradients');
               // Explore owns the three overview topics; the home chapter list has five.
               if(await page.locator('#page-home #home-wisdom-title').count())throw new Error('Old What we explore chapter still on Home');
-              if((await quickNav.locator('[data-home-section]').count())!==5)throw new Error('Homepage chapter switcher should have five chapters');
-              if(await quickNav.locator('.aj-chapter-count').count())throw new Error('Floating navigation still has numbers');
-              if(await quickNav.locator('.aj-chapter-number').count())throw new Error('Floating menu item numbers remain');
+              if((await homeToc.locator('[data-home-section]').count())!==5)throw new Error('Homepage chapter switcher should have five chapters');
+              if(await homeToc.locator('.aj-chapter-count').count())throw new Error('Floating navigation still has numbers');
+              if(await homeToc.locator('.aj-chapter-number').count())throw new Error('Floating menu item numbers remain');
               if((await page.locator('#page-explore .aj-explore-overview-card').count())!==3)throw new Error('Moved exploration cards missing from Explore');
               for(const topic of ['ayurveda','yoga','psychology']){
                 const link=page.locator('#page-explore a.aj-explore-overview-card[href="#/explore/'+topic+'"]');
