@@ -176,3 +176,5 @@ Personalized Wellbeing reverence + spacing update (2026-12-02): beneath the exis
 Preview deployment trigger (2026-12-02): publish latest feature/today-self-care-planner source updates including Voice header tab, consultation article, and Connect alignment adjustments. Production unchanged.
 
 Preview publish trigger (2026-12-02): align the Connect page's contact label and personalization heading column on desktop.
+
+Preview publish trigger (2026-12-02): publish consultation article in the shared Reflections format, add the article to the Reflections library, and sync article navigation with the Voice tab. Production unchanged.
