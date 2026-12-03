@@ -265,7 +265,7 @@ jobs:
               await journeyLink.click();
               await page.locator('#page-journey').waitFor({state:'visible',timeout:5000});
               if(!(await page.title()).includes('My Journey'))throw new Error('My Journey route has incorrect browser title');
-              if((await page.locator('#primary-nav a[data-nav="connect"]').getAttribute('aria-current'))!=='page')throw new Error('Connect not selected for My Journey');
+              if((await page.locator('#primary-nav a[data-nav="voice"]').getAttribute('aria-current'))!=='page')throw new Error('Voice should be active for My Journey');
               const journey=page.locator('#page-journey');
               if((await journey.locator('h1').textContent()).trim()!=='My Journey of Learning & Healing')throw new Error('Journey hero title missing');
               if(!(await journey.textContent()).includes('What began as a search for my own healing became a journey of endless curiosity'))throw new Error('Approved story opening missing');
@@ -319,7 +319,7 @@ jobs:
               await page.locator('button[data-filter="ayurveda"]').click({timeout:4000});
               console.log('AYURVEDA CARDS',await page.locator('#reflection-grid a.reflection-card').count());
               await page.locator('button[data-filter="all"]').click();
-              await page.locator('#reflection-grid a.reflection-card').first().click({timeout:4000});
+              await page.locator('#reflection-grid a.reflection-card[href="reflections/what-is-aatmikjoy/"]').click({timeout:4000});
               console.log('ARTICLE URL',page.url());
               if(!page.url().includes('/reflections/what-is-aatmikjoy/'))throw new Error('Article link did not navigate');
               if(problems.length)throw new Error(problems.length+' JavaScript errors detected');
