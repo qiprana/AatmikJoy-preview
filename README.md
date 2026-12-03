@@ -182,3 +182,5 @@ Preview publish trigger (2026-12-02): publish consultation article in the shared
 Preview publish trigger (2026-12-02, Connect alignment): replace mismatched Connect section grids with one shared aligned grid; reserve space for the floating chapter guide at desktop widths; version the CSS URL to invalidate caches. Source branch feature/today-self-care-planner; production untouched.
 
 Preview publish (2026-12-02, Home card experiment): show an in-page Reflection-style chapter guide on Home only, widen and center Connect reading columns, keep labels aligned and move the Connect chapter switcher to the lower edge. Source: feature/today-self-care-planner. Production unchanged.
+
+Preview deployment 2026-12-02: replace Home in-flow chapter card with always-expanded floating Reflection-style sidebar at desktop widths; preserve compact mobile menu; no production changes.
