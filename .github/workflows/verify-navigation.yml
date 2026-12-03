@@ -223,7 +223,9 @@ jobs:
                 if((await toggle.getAttribute('aria-expanded'))!=='false')throw new Error(route+' guide did not close after selection');
                 if(!(await guide.locator('.aj-guide-current').textContent()).includes(label))throw new Error(route+' current section title not updated');
                 const visual=await guide.evaluate(el=>{const r=el.getBoundingClientRect();const c=getComputedStyle(el);return {center:r.top+r.height/2,radius:c.borderTopLeftRadius,background:c.backgroundColor}});
-                if(Math.abs(visual.center-450)>35)throw new Error(route+' guide should be centered like Home: '+JSON.stringify(visual));
+                if(route==='connect'){
+                  if(visual.center<735)throw new Error('Connect guide should dock at the bottom for wider reading: '+JSON.stringify(visual));
+                }else if(Math.abs(visual.center-450)>35)throw new Error(route+' guide should be centered on desktop: '+JSON.stringify(visual));
                 if(!visual.radius.startsWith('15'))throw new Error(route+' guide does not match Home corner rounding');
               }
               // An Open Invitation is the first section; the complete original Voice lives on its own page.
