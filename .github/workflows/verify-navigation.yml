@@ -71,33 +71,25 @@ jobs:
               }
 
 
-              // Floating rail appears after the hero and always targets the intended chapter.
+              // Home experiment: show the reflection-style chapter map in the page,
+              // rather than floating across the reading content on desktop.
+              const homeMap=page.locator('#page-home .aj-home-reading-map-card');
+              await homeMap.scrollIntoViewIfNeeded();
+              if(!(await homeMap.isVisible()))throw new Error('Home chapter card is missing on desktop');
+              if((await homeMap.locator('button[data-home-chapter]').count())!==5)throw new Error('Home chapter card must have five working links');
+              if((await homeMap.locator('h3').textContent()).trim()!=='ON THIS PAGE')throw new Error('Home reading map label is missing');
               const quickNav=page.locator('#page-home .aj-home-quicknav');
-              const purposeButton=quickNav.locator('button[data-home-section="home-purpose-title"]');
-              const philosophyButton=quickNav.locator('button[data-home-section="home-wholeness-title"]');
-              await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
-              await quickNav.waitFor({state:'visible',timeout:5000});
-              const chapterToggle=quickNav.locator('.aj-home-nav-toggle');
-              if(!(await chapterToggle.isVisible()))throw new Error('Compact chapter switcher missing');
-              if((await quickNav.getAttribute('class')).includes('is-open'))throw new Error('Chapter switcher should start collapsed');
-              if(await quickNav.locator('.aj-home-quicknav-inner').isVisible())throw new Error('Expanded section list should be hidden by default');
-              const railPosition=await quickNav.evaluate(el=>getComputedStyle(el).position);
-              if(railPosition!=='fixed')throw new Error('Section navigation should float at the viewport edge');
-              const homeCenter=await quickNav.evaluate(el=>{const r=el.getBoundingClientRect();return r.top+r.height/2});
-              if(Math.abs(homeCenter-450)>34)throw new Error('Home chapter switcher should be vertically centered on desktop: '+homeCenter);
-              await chapterToggle.click({timeout:4000});
-              if(!(await purposeButton.isVisible())||!(await philosophyButton.isVisible()))throw new Error('Expanded chapter list missing');
-              await philosophyButton.click({timeout:4000});
-              if(await chapterToggle.getAttribute('aria-expanded')!=='false')throw new Error('Chapter list should close after selection');
+              if(await quickNav.isVisible())throw new Error('The old floating Home menu is still shown on desktop');
+              await homeMap.locator('button[data-home-chapter="home-wholeness-title"]').click();
               await page.waitForTimeout(1200);
               const philosophyTop=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
-              if(Math.abs(philosophyTop-90)>25)throw new Error('Wellbeing link scrolled to wrong position '+philosophyTop);
-              if(!(await quickNav.locator('.aj-chapter-current').textContent()).includes('Wellbeing'))throw new Error('Current chapter name did not update');
-              await chapterToggle.click({timeout:4000});
-              await purposeButton.click({timeout:4000});
+              if(Math.abs(philosophyTop-90)>25)throw new Error('Home reading map Wellbeing link landed in wrong place '+philosophyTop);
+              if((await homeMap.locator('button[data-home-chapter="home-wholeness-title"]').getAttribute('aria-current'))!=='location')throw new Error('Home reading map did not mark current section');
+              await homeMap.locator('button[data-home-chapter="home-purpose-title"]').click();
               await page.waitForTimeout(1200);
               const purposeTop=await page.locator('#page-home .home-v8-intent').evaluate(el=>el.getBoundingClientRect().top);
-              if(Math.abs(purposeTop-90)>25)throw new Error('Why AatmikJoy link scrolled to wrong position '+purposeTop);
+              if(Math.abs(purposeTop-90)>25)throw new Error('Home reading map purpose link landed in wrong place '+purposeTop);
+              console.log('PASS: Home page chapter card visible and interactive at desktop');
               const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               const philosophyBackground=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               if(purposeBackground.border!=='0px'||philosophyBackground.border!=='0px')throw new Error('Sections should have no dividing borders');
@@ -154,7 +146,8 @@ jobs:
               if(!preparationText.includes('current medications, supplements'))throw new Error('Practical preparation details missing');
               await prepNow.locator('summary').click();
               if(await prepNow.evaluate(el=>el.open))throw new Error('Preparation disclosure did not close');
-              // The centered floating menu must not sit over the Connect reading columns.
+              // Connect: centered and comfortably wide without the former empty right
+              // gutter. The compact chapter switcher must dock below reading.
               for(const width of [1150,1200,1440,1650,1920,2048]){
                 await page.setViewportSize({width,height:900});
                 await page.goto('http://127.0.0.1:8877/#/connect',{waitUntil:'domcontentloaded'});
@@ -162,16 +155,22 @@ jobs:
                 const floatGuide=page.locator('#page-connect .aj-section-guide');
                 await floatGuide.waitFor({state:'visible',timeout:5000});
                 const positions=await page.evaluate(()=>{
-                  const rail=document.querySelector('#page-connect .aj-section-guide').getBoundingClientRect();
-                  const content=document.querySelector('#page-connect .aj-connect-preparing-layout').getBoundingClientRect();
-                  const personal=document.querySelector('#page-connect .aj-connect-consultations-layout').getBoundingClientRect();
-                  const reverence=document.querySelector('#page-connect .aj-wisdom-acknowledgement').getBoundingClientRect();
-                  const invitationLabel=document.querySelector('#page-connect .aj-contact-label').getBoundingClientRect();
-                  const personalizationLabel=document.querySelector('#page-connect .aj-consultations-questions > p').getBoundingClientRect();
-                  return {railLeft:rail.left,contentRight:content.right,personalRight:personal.right,reverenceRight:reverence.right,contactLabelLeft:invitationLabel.left,personalLabelLeft:personalizationLabel.left};
+                  const r=q=>document.querySelector(q).getBoundingClientRect();
+                  const rail=r('#page-connect .aj-section-guide');
+                  const first=r('#page-connect .aj-connect-invitation-layout');
+                  const second=r('#page-connect .aj-connect-consultations-layout');
+                  const invitationLabel=r('#page-connect .aj-contact-label');
+                  const personalizationLabel=r('#page-connect .aj-consultations-questions > p');
+                  const scrollWidth=document.documentElement.scrollWidth;
+                  return {railTop:rail.top,firstLeft:first.left,firstRight:first.right,secondLeft:second.left,secondRight:second.right,
+                    contactLabelLeft:invitationLabel.left,personalLabelLeft:personalizationLabel.left,scrollWidth};
                 });
-                if(positions.contentRight>positions.railLeft-6)throw new Error('Centered menu overlaps content at '+width+': '+JSON.stringify(positions));
-                if(positions.personalRight>positions.railLeft-6||positions.reverenceRight>positions.railLeft-6)throw new Error('Centered guide overlaps Personalized Wellbeing at '+width+': '+JSON.stringify(positions));
+                console.log('CONNECT LAYOUT',width,JSON.stringify(positions));
+                if(Math.abs(positions.firstLeft-positions.secondLeft)>3||Math.abs(positions.firstRight-positions.secondRight)>3)throw new Error('Connect sections use different grids at '+width);
+                if(Math.abs(positions.firstLeft-(width-positions.firstRight))>5)throw new Error('Connect has uneven side margins at '+width+': '+JSON.stringify(positions));
+                if(positions.firstRight-positions.firstLeft < Math.min(1000,width*.75))throw new Error('Connect reading area is too narrow at '+width);
+                if(positions.railTop < 720)throw new Error('Chapter switcher obscures central reading area at '+width);
+                if(positions.scrollWidth>width+3)throw new Error('Connect horizontal overflow at '+width);
                 if(Math.abs(positions.contactLabelLeft-positions.personalLabelLeft)>3)throw new Error('Write To Me and personalization labels are not aligned at '+width+': '+JSON.stringify(positions));
               }
               await page.setViewportSize({width:1440,height:900});
