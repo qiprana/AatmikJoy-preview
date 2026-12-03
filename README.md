@@ -161,3 +161,5 @@ Certifications layout update (2026-12-02): moved Ayurvedic Nutritionist (studies
 Preview terminology update (2026-12-02): in My Journey, changed Acupuncture to Acupuncture & Acupressure in both opening story and Formal Training & Certifications, preserving Dr. K. Basavaraj, Basava Acu Academy and the original links. Production unchanged.
 
 Preview editorial refinement (2026-12-02): removed 'from around the world' from the My Journey narrative and the Continuing Studies Ayurveda line, without altering other approved copy, qualification labels or links. Production unchanged.
+
+Preview heading refinement (2026-12-02): renamed the Personalized Ayurveda & Yoga section heading to Personalized Wellbeing, and its eyebrow to 'Ayurveda · Yoga · Everyday Life' to avoid repetition. The adjacent 'Understanding a consultation' content is deliberately unchanged pending collaborative naming/layout review. Production unchanged.
