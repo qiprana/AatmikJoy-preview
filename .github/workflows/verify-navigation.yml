@@ -71,25 +71,42 @@ jobs:
               }
 
 
-              // Home experiment: show the reflection-style chapter map in the page,
-              // rather than floating across the reading content on desktop.
-              const homeMap=page.locator('#page-home .aj-home-reading-map-card');
-              await homeMap.scrollIntoViewIfNeeded();
-              if(!(await homeMap.isVisible()))throw new Error('Home chapter card is missing on desktop');
-              if((await homeMap.locator('button[data-home-chapter]').count())!==5)throw new Error('Home chapter card must have five working links');
-              if((await homeMap.locator('h3').textContent()).trim()!=='ON THIS PAGE')throw new Error('Home reading map label is missing');
-              const quickNav=page.locator('#page-home .aj-home-quicknav');
-              if(await quickNav.isVisible())throw new Error('The old floating Home menu is still shown on desktop');
-              await homeMap.locator('button[data-home-chapter="home-wholeness-title"]').click();
+              // Home navigation should mirror the Reflection sidebar:
+              // a full, floating chapter card on desktop, not an in-page content block.
+              if(await page.locator('#page-home .aj-home-reading-map').count())throw new Error('Unwanted Home card section was not removed');
+              const homeToc=page.locator('#page-home .aj-home-quicknav');
+              await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
+              await homeToc.waitFor({state:'visible',timeout:5000});
+              if((await homeToc.locator('.aj-home-quicknav-label').textContent()).trim()!=='ON THIS PAGE')throw new Error('Floating menu heading does not match reflection TOC');
+              if((await homeToc.locator('button[data-home-section]').count())!==5)throw new Error('Home floating menu must contain five chapter links');
+              if(await homeToc.locator('.aj-home-nav-toggle').isVisible())throw new Error('Home desktop menu should not be collapsed behind a toggle');
+              const tocStyle=await homeToc.evaluate(el=>({position:getComputedStyle(el).position,inner:getComputedStyle(el.querySelector('.aj-home-quicknav-inner')).display}));
+              if(tocStyle.position!=='fixed'||tocStyle.inner==='none')throw new Error('Home sidebar is not persistently floating: '+JSON.stringify(tocStyle));
+              await homeToc.locator('button[data-home-section="home-wholeness-title"]').click();
               await page.waitForTimeout(1200);
               const philosophyTop=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
-              if(Math.abs(philosophyTop-90)>25)throw new Error('Home reading map Wellbeing link landed in wrong place '+philosophyTop);
-              if((await homeMap.locator('button[data-home-chapter="home-wholeness-title"]').getAttribute('aria-current'))!=='location')throw new Error('Home reading map did not mark current section');
-              await homeMap.locator('button[data-home-chapter="home-purpose-title"]').click();
+              if(Math.abs(philosophyTop-90)>25)throw new Error('Home sidebar Wellbeing link missed: '+philosophyTop);
+              if((await homeToc.locator('button[data-home-section="home-wholeness-title"]').getAttribute('aria-current'))!=='location')throw new Error('Home sidebar current link not marked');
+              await homeToc.locator('button[data-home-section="home-purpose-title"]').click();
               await page.waitForTimeout(1200);
               const purposeTop=await page.locator('#page-home .home-v8-intent').evaluate(el=>el.getBoundingClientRect().top);
-              if(Math.abs(purposeTop-90)>25)throw new Error('Home reading map purpose link landed in wrong place '+purposeTop);
-              console.log('PASS: Home page chapter card visible and interactive at desktop');
+              if(Math.abs(purposeTop-90)>25)throw new Error('Home sidebar purpose link missed: '+purposeTop);
+              for(const width of [1240,1440,1650,1920,2048]){
+                await page.setViewportSize({width,height:900});
+                await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+                await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
+                const geo=await page.evaluate(()=>{
+                  const nav=document.querySelector('#page-home .aj-home-quicknav').getBoundingClientRect();
+                  const wrap=document.querySelector('#page-home .home-v8-intent-layout').getBoundingClientRect();
+                  return {navLeft:nav.left,navRight:nav.right,contentRight:wrap.right,scrollWidth:document.documentElement.scrollWidth};
+                });
+                console.log('HOME FLOATING TOC',width,JSON.stringify(geo));
+                if(geo.navLeft<geo.contentRight+10)throw new Error('Floating Home menu overlaps reading column at '+width+': '+JSON.stringify(geo));
+                if(geo.scrollWidth>width+3)throw new Error('Home horizontal overflow at '+width);
+              }
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              console.log('PASS: Reflection-style floating Home menu remains usable without covering text');
               const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               const philosophyBackground=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               if(purposeBackground.border!=='0px'||philosophyBackground.border!=='0px')throw new Error('Sections should have no dividing borders');
