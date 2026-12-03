@@ -123,6 +123,15 @@ jobs:
               if(!(await page.locator('#explore-yoga-therapy summary strong').textContent()).includes('Yoga as Therapy'))throw new Error('Yoga as Therapy label missing');
               if((await page.locator('#page-connect #aj-connect-consultations-title').textContent()).trim()!=='Personalized Wellbeing')throw new Error('Personalized Wellbeing heading missing');
               if(!(await page.locator('#page-connect #connect-consultations').textContent()).includes('Shape practices around you'))throw new Error('Personalization examples missing');
+              const acknowledgement=page.locator('#page-connect .aj-wisdom-acknowledgement');
+              if((await acknowledgement.count())!==1)throw new Error('Reverence for the lineage must appear once under Personalized Wellbeing');
+              const reverence=await acknowledgement.textContent();
+              for(const phrase of ['sages, gurus, and teachers','students first and humble ambassadors','learn, practice, and share']){
+                if(!reverence.includes(phrase))throw new Error('Reverence text missing: '+phrase);
+              }
+              const acknowledgementParent=await acknowledgement.evaluate(el=>el.parentElement?.id);
+              if(acknowledgementParent!=='connect-consultations')throw new Error('Lineage acknowledgement must belong to Personalized Wellbeing');
+
               if(!(await page.locator('#page-connect .aj-consultations-intro').textContent()).includes('daily rhythm'))throw new Error('Individual daily rhythm copy missing');
               const connectGuide=page.locator('#page-connect .aj-section-guide');
               if(!(await connectGuide.locator('[data-guide-target="connect-invitation"]').textContent()).includes('Invitation'))throw new Error('Invitation floating menu label missing');
@@ -155,9 +164,12 @@ jobs:
                 const positions=await page.evaluate(()=>{
                   const rail=document.querySelector('#page-connect .aj-section-guide').getBoundingClientRect();
                   const content=document.querySelector('#page-connect .aj-connect-preparing-layout').getBoundingClientRect();
-                  return {railLeft:rail.left,contentRight:content.right};
+                  const personal=document.querySelector('#page-connect .aj-connect-consultations-layout').getBoundingClientRect();
+                  const reverence=document.querySelector('#page-connect .aj-wisdom-acknowledgement').getBoundingClientRect();
+                  return {railLeft:rail.left,contentRight:content.right,personalRight:personal.right,reverenceRight:reverence.right};
                 });
                 if(positions.contentRight>positions.railLeft-6)throw new Error('Centered menu overlaps content at '+width+': '+JSON.stringify(positions));
+                if(positions.personalRight>positions.railLeft-6||positions.reverenceRight>positions.railLeft-6)throw new Error('Centered guide overlaps Personalized Wellbeing at '+width+': '+JSON.stringify(positions));
               }
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
