@@ -273,7 +273,7 @@ jobs:
               if(!(await formal.textContent()).includes('Advanced Ayurvedic Practitioner:'))throw new Error('Advanced Ayurveda training missing from certifications');
               if(!(await formal.textContent()).includes('currently pursuing'))throw new Error('Advanced training status must remain visible under certifications');
               if((await ongoing.textContent()).includes('Ayurvedic Nutritionist:')||(await ongoing.textContent()).includes('Advanced Ayurvedic Practitioner:'))throw new Error('Moved training still listed in continuing studies');
-              if((await journey.locator('a.aj-journey-return').getAttribute('href'))!=='#/connect')throw new Error('Missing return to Connect');
+              if((await journey.locator('a.aj-journey-return').getAttribute('href'))!=='#/voice')throw new Error('Missing return to The Voice');
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               const overview = page.locator('#page-explore .aj-explore-overview');
               if(!(await overview.count()))throw new Error('Explore overview missing');
