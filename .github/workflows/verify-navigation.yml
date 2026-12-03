@@ -220,6 +220,13 @@ jobs:
               await learning.locator('summary').click();
               if(!(await learning.evaluate(el=>el.open)))throw new Error('Certifications cannot be expanded');
               if(!(await learning.textContent()).includes('currently pursuing'))throw new Error('Continuing training not clearly identified');
+              const credentialGroups=learning.locator('.aj-journey-credential-content');
+              const formal=credentialGroups.locator('h3').filter({hasText:'Formal Training & Certifications'}).locator('xpath=following-sibling::ul[1]');
+              const ongoing=credentialGroups.locator('h3').filter({hasText:'Courses, Learning & Continuing Studies'}).locator('xpath=following-sibling::ul[1]');
+              if(!(await formal.textContent()).includes('Ayurvedic Nutritionist:'))throw new Error('Ayurvedic Nutritionist missing from certifications');
+              if(!(await formal.textContent()).includes('Advanced Ayurvedic Practitioner:'))throw new Error('Advanced Ayurveda training missing from certifications');
+              if(!(await formal.textContent()).includes('currently pursuing'))throw new Error('Advanced training status must remain visible under certifications');
+              if((await ongoing.textContent()).includes('Ayurvedic Nutritionist:')||(await ongoing.textContent()).includes('Advanced Ayurvedic Practitioner:'))throw new Error('Moved training still listed in continuing studies');
               if((await journey.locator('a.aj-journey-return').getAttribute('href'))!=='#/connect')throw new Error('Missing return to Connect');
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               const overview = page.locator('#page-explore .aj-explore-overview');
