@@ -180,3 +180,5 @@ Preview publish trigger (2026-12-02): align the Connect page's contact label and
 Preview publish trigger (2026-12-02): publish consultation article in the shared Reflections format, add the article to the Reflections library, and sync article navigation with the Voice tab. Production unchanged.
 
 Preview publish trigger (2026-12-02, Connect alignment): replace mismatched Connect section grids with one shared aligned grid; reserve space for the floating chapter guide at desktop widths; version the CSS URL to invalidate caches. Source branch feature/today-self-care-planner; production untouched.
+
+Preview publish (2026-12-02, Home card experiment): show an in-page Reflection-style chapter guide on Home only, widen and center Connect reading columns, keep labels aligned and move the Connect chapter switcher to the lower edge. Source: feature/today-self-care-planner. Production unchanged.
