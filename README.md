@@ -191,3 +191,5 @@ Preview deployment (2026-12-04): unify compact floating menus (Home and Explore 
 Preview CSS refinement (2026-12-04): match the shared compact navigation radius and refresh the stylesheet URL after the editorial organization rollout.
 
 Preview deployment (2026-12-04): reduce vertical space in the Reflections reading room on desktop only. Heading/search share a row, topic filters and view controls are compact, and topic/card gaps are reduced. Mobile layout intentionally unchanged.
+
+Preview publish (2026-12-04): compact the Explore page into a three-pathway directory and side-by-side theme introductions with ten preserved expandable topics. Reduce excess vertical spacing on desktop and mobile; preserve deep links and the production site. Source: feature/today-self-care-planner.
