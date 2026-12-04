@@ -184,3 +184,6 @@ Preview publish trigger (2026-12-02, Connect alignment): replace mismatched Conn
 Preview publish (2026-12-02, Home card experiment): show an in-page Reflection-style chapter guide on Home only, widen and center Connect reading columns, keep labels aligned and move the Connect chapter switcher to the lower edge. Source: feature/today-self-care-planner. Production unchanged.
 
 Preview deployment 2026-12-02: replace Home in-flow chapter card with always-expanded floating Reflection-style sidebar at desktop widths; preserve compact mobile menu; no production changes.
+
+
+Preview deployment (2026-12-04): unify compact floating menus (Home and Explore behavior; responsive), reorganize Reflections into clear topic groups with search/filter preserved, and split Expressions into Everyday Wellbeing and Ayurveda Enthusiasts using existing source-backed links. Production site unchanged.
