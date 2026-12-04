@@ -129,6 +129,50 @@ jobs:
                 if((await link.count())!==1)throw new Error('Missing Explore entry for '+topic);
               }
               if((await page.locator('#page-explore details.aj-explore-topic').count())!==10)throw new Error('Expected ten Explore topics without Music as Therapy');
+
+              // Explore is a compact directory followed by three readable
+              // chapters. Preserve existing navigation and all ten summaries.
+              if((await page.locator('#page-explore .aj-explore-topic-count').count())!==3)throw new Error('Explore should display topic counts beside each theme');
+              for(const width of [1024,1440,1830]){
+                await page.setViewportSize({width,height:900});
+                await page.goto('http://127.0.0.1:8877/#/explore',{waitUntil:'domcontentloaded'});
+                const geo=await page.evaluate(()=>{
+                  const r=sel=>document.querySelector(sel).getBoundingClientRect();
+                  const overview=r('#explore-start');
+                  const ayurveda=r('#explore-ayurveda-section');
+                  const yoga=r('#explore-yoga-section');
+                  const intro=r('#explore-ayurveda-section .aj-explore-chapter-heading');
+                  const topics=r('#explore-ayurveda-section .aj-explore-topics');
+                  const hero=r('#page-explore>.aj-editorial-hero');
+                  return {heroHeight:hero.height,overviewHeight:overview.height,ayurvedaHeight:ayurveda.height,yogaHeight:yoga.height,headingRight:intro.right,topicsLeft:topics.left,scrollWidth:document.documentElement.scrollWidth};
+                });
+                console.log('EXPLORE COMPACT',width,JSON.stringify(geo));
+                if(geo.heroHeight>475)throw new Error('Explore hero uses excessive vertical space at '+width+': '+JSON.stringify(geo));
+                if(geo.overviewHeight>390)throw new Error('Explore pathways are too tall at '+width+': '+JSON.stringify(geo));
+                if(geo.ayurvedaHeight>440||geo.yogaHeight>535)throw new Error('Explore chapters are too tall while collapsed at '+width+': '+JSON.stringify(geo));
+                if(geo.topicsLeft<=geo.headingRight+15)throw new Error('Explore desktop chapter reading column is not beside its heading at '+width);
+                if(geo.scrollWidth>width+3)throw new Error('Explore desktop horizontal overflow at '+width);
+              }
+              for(const width of [375,768]){
+                await page.setViewportSize({width,height:860});
+                await page.goto('http://127.0.0.1:8877/#/explore',{waitUntil:'domcontentloaded'});
+                const mobileGeo=await page.evaluate(()=>{
+                  const r=sel=>document.querySelector(sel).getBoundingClientRect();
+                  const cards=[...document.querySelectorAll('#page-explore .aj-explore-overview-card')].map(e=>e.getBoundingClientRect());
+                  return {overviewHeight:r('#explore-start').height,headingBottom:r('#explore-ayurveda-section .aj-explore-chapter-heading').bottom,topicsTop:r('#explore-ayurveda-section .aj-explore-topics').top,cardXs:cards.map(v=>v.x),scrollWidth:document.documentElement.scrollWidth};
+                });
+                console.log('EXPLORE MOBILE',width,JSON.stringify(mobileGeo));
+                if(mobileGeo.headingBottom>mobileGeo.topicsTop+1)throw new Error('Explore mobile heading and topics overlap at '+width);
+                if(mobileGeo.overviewHeight>(width<400?710:450))throw new Error('Explore mobile pathways take too much height at '+width);
+                if(mobileGeo.scrollWidth>width+3)throw new Error('Explore mobile horizontal overflow at '+width);
+              }
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/explore/psychology',{waitUntil:'domcontentloaded'});
+              await page.waitForTimeout(150);
+              if(!(await page.locator('#explore-psychology').evaluate(el=>el.open)))throw new Error('Explore deep link to Mind & Emotions no longer expands its topic');
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              console.log('PASS: Explore topic layout, mobile overflow and deep links');
+
               if(await page.locator('#page-explore .topic-index').count())throw new Error('Explore accordion numbers remain');
               if(!(await page.locator('#explore-yoga-dinacharya').count()))throw new Error('Yoga as Dinacharya missing');
               if(await page.locator('#page-explore #explore-music').count())throw new Error('Music as Therapy should be removed');
