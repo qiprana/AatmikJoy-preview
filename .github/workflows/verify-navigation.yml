@@ -71,42 +71,48 @@ jobs:
               }
 
 
-              // Home navigation should mirror the Reflection sidebar:
-              // a full, floating chapter card on desktop, not an in-page content block.
-              if(await page.locator('#page-home .aj-home-reading-map').count())throw new Error('Unwanted Home card section was not removed');
+              // Main pages use one compact floating menu; the Home content must not
+              // become narrower to fit a permanently expanded sidebar.
+              if(await page.locator('#page-home .aj-home-reading-map').count())throw new Error('Old in-flow Home card remains');
               const homeToc=page.locator('#page-home .aj-home-quicknav');
               await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
               await homeToc.waitFor({state:'visible',timeout:5000});
-              if((await homeToc.locator('.aj-home-quicknav-label').textContent()).trim()!=='ON THIS PAGE')throw new Error('Floating menu heading does not match reflection TOC');
-              if((await homeToc.locator('button[data-home-section]').count())!==5)throw new Error('Home floating menu must contain five chapter links');
-              if(await homeToc.locator('.aj-home-nav-toggle').isVisible())throw new Error('Home desktop menu should not be collapsed behind a toggle');
-              const tocStyle=await homeToc.evaluate(el=>({position:getComputedStyle(el).position,inner:getComputedStyle(el.querySelector('.aj-home-quicknav-inner')).display}));
-              if(tocStyle.position!=='fixed'||tocStyle.inner==='none')throw new Error('Home sidebar is not persistently floating: '+JSON.stringify(tocStyle));
-              await homeToc.locator('button[data-home-section="home-wholeness-title"]').click();
+              if((await homeToc.locator('button[data-home-section]').count())!==5)throw new Error('Home must have five chapter shortcuts');
+              const homeToggle=homeToc.locator('.aj-home-nav-toggle');
+              if(!(await homeToggle.isVisible()))throw new Error('Compact Home toggle not visible on desktop');
+              if(await homeToc.locator('.aj-home-quicknav-inner').isVisible())throw new Error('Home floating menu should start collapsed');
+              const homeClosed=await homeToc.boundingBox();
+              if(!homeClosed||homeClosed.width>198||homeClosed.x<0)throw new Error('Home floating menu should be compact and within viewport');
+              await homeToggle.click({timeout:4000});
+              if(!(await homeToc.locator('button[data-home-section="home-wholeness-title"]').isVisible()))throw new Error('Home chapters unavailable after opening');
+              await homeToc.locator('button[data-home-section="home-wholeness-title"]').click({timeout:4000});
               await page.waitForTimeout(1200);
               const philosophyTop=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>el.getBoundingClientRect().top);
-              if(Math.abs(philosophyTop-90)>25)throw new Error('Home sidebar Wellbeing link missed: '+philosophyTop);
-              if((await homeToc.locator('button[data-home-section="home-wholeness-title"]').getAttribute('aria-current'))!=='location')throw new Error('Home sidebar current link not marked');
-              await homeToc.locator('button[data-home-section="home-purpose-title"]').click();
+              if(Math.abs(philosophyTop-90)>25)throw new Error('Home wellbeing shortcut missed '+philosophyTop);
+              if(await homeToc.locator('.aj-home-quicknav-inner').isVisible())throw new Error('Home floating menu should close after selection');
+              if((await homeToc.locator('button[data-home-section="home-wholeness-title"]').getAttribute('aria-current'))!=='location')throw new Error('Home active chapter not marked');
+              await homeToggle.click({timeout:4000});
+              await homeToc.locator('button[data-home-section="home-purpose-title"]').click({timeout:4000});
               await page.waitForTimeout(1200);
               const purposeTop=await page.locator('#page-home .home-v8-intent').evaluate(el=>el.getBoundingClientRect().top);
-              if(Math.abs(purposeTop-90)>25)throw new Error('Home sidebar purpose link missed: '+purposeTop);
-              for(const width of [1240,1440,1650,1920,2048]){
+              if(Math.abs(purposeTop-90)>25)throw new Error('Home purpose shortcut missed '+purposeTop);
+              for(const width of [1150,1440,1650,1920,2048]){
                 await page.setViewportSize({width,height:900});
                 await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
                 await page.locator('#page-home .home-v8-intent').scrollIntoViewIfNeeded();
                 const geo=await page.evaluate(()=>{
                   const nav=document.querySelector('#page-home .aj-home-quicknav').getBoundingClientRect();
                   const wrap=document.querySelector('#page-home .home-v8-intent-layout').getBoundingClientRect();
-                  return {navLeft:nav.left,navRight:nav.right,contentRight:wrap.right,scrollWidth:document.documentElement.scrollWidth};
+                  return {navLeft:nav.left,navWidth:nav.width,contentLeft:wrap.left,contentRight:wrap.right,windowWidth:innerWidth,scrollWidth:document.documentElement.scrollWidth};
                 });
-                console.log('HOME FLOATING TOC',width,JSON.stringify(geo));
-                if(geo.navLeft<geo.contentRight+10)throw new Error('Floating Home menu overlaps reading column at '+width+': '+JSON.stringify(geo));
-                if(geo.scrollWidth>width+3)throw new Error('Home horizontal overflow at '+width);
+                console.log('HOME COMPACT MENU',width,JSON.stringify(geo));
+                if(geo.navWidth>198)throw new Error('Home collapsed menu too wide at '+width);
+                if(Math.abs(geo.contentLeft-(width-geo.contentRight))>45)throw new Error('Home reading area visibly shifted at '+width+': '+JSON.stringify(geo));
+                if(geo.scrollWidth>width+3)throw new Error('Home page horizontal overflow at '+width);
               }
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
-              console.log('PASS: Reflection-style floating Home menu remains usable without covering text');
+              console.log('PASS: Home uses compact navigation with centered reading content');
               const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               const philosophyBackground=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               if(purposeBackground.border!=='0px'||philosophyBackground.border!=='0px')throw new Error('Sections should have no dividing borders');
@@ -209,6 +215,10 @@ jobs:
               }
               if(await expressions.locator('.aj-expression-bitbybit, .aj-expression-swaadhaya').count())throw new Error('Removed gallery items still present');
 
+              if((await expressions.locator('#expression-everyday .aj-expression-card').count())!==4)throw new Error('Everyday collection must preserve all four existing creations');
+              if((await expressions.locator('#expression-ayurveda-enthusiasts .aj-ayurveda-resource').count())!==2)throw new Error('Ayurveda enthusiasts collection must show two real existing learning resources');
+              if(!(await expressions.locator('#expression-ayurveda-title').textContent()).includes('Ayurveda enthusiasts'))throw new Error('Ayurveda enthusiasts section heading missing');
+              if(!(await expressions.locator('.aj-ayurveda-resource[href="reflections/ayurveda-a-pathway-to-healthy-living/"]').count()))throw new Error('Ayurveda reflection resource link missing');
               if(!(await expressions.locator('#aj-expressions-gallery-title').textContent()).includes('Made with curiosity'))throw new Error('Expressions introduction missing');
               if(!(await expressions.locator('.aj-hero-subtitle').textContent()).includes('joy of creating'))throw new Error('Expressions hero missing joy of creation');
               // The dense everyday grid is scan-friendly without dropping the nine choices.
@@ -221,7 +231,7 @@ jobs:
                 ['explore','explore-emotions-section','Mind & Emotions'],
                 ['connect','connect-consultations','Personalized wellbeing'],
                 ['reflections','reflections-library','Browse articles'],
-                ['products','expression-therapy','Ayurveda & Yoga'],
+                ['products','expression-ayurveda-enthusiasts','Ayurveda enthusiasts'],
                 ['today','today-choose','My moments']
               ];
               for(const [route,target,label] of guides){
@@ -240,9 +250,7 @@ jobs:
                 if((await toggle.getAttribute('aria-expanded'))!=='false')throw new Error(route+' guide did not close after selection');
                 if(!(await guide.locator('.aj-guide-current').textContent()).includes(label))throw new Error(route+' current section title not updated');
                 const visual=await guide.evaluate(el=>{const r=el.getBoundingClientRect();const c=getComputedStyle(el);return {center:r.top+r.height/2,radius:c.borderTopLeftRadius,background:c.backgroundColor}});
-                if(route==='connect'){
-                  if(visual.center<735)throw new Error('Connect guide should dock at the bottom for wider reading: '+JSON.stringify(visual));
-                }else if(Math.abs(visual.center-450)>35)throw new Error(route+' guide should be centered on desktop: '+JSON.stringify(visual));
+                if(visual.center<730)throw new Error(route+' compact guide should be docked clear of the reading content: '+JSON.stringify(visual));
                 if(!visual.radius.startsWith('15'))throw new Error(route+' guide does not match Home corner rounding');
               }
               // An Open Invitation is the first section; the complete original Voice lives on its own page.
@@ -334,7 +342,10 @@ jobs:
                 await visible(id);
               }
               await page.locator('#primary-nav').getByRole('link',{name:'Reflections',exact:true}).click();
+              if((await page.locator('#reflection-grid .aj-reflection-group-title').count())!==4)throw new Error('All topics should be separated into four clearly titled groups');
+              if((await page.locator('#reflection-grid a.reflection-card').count())!==8)throw new Error('All eight reflections and resources must remain present');
               await page.locator('button[data-filter="ayurveda"]').click({timeout:4000});
+              if(await page.locator('#reflection-grid .aj-reflection-group-title').count())throw new Error('Filtered topic should not repeat group headings');
               console.log('AYURVEDA CARDS',await page.locator('#reflection-grid a.reflection-card').count());
               await page.locator('button[data-filter="all"]').click();
               await page.locator('#reflection-grid a.reflection-card[href="reflections/what-is-aatmikjoy/"]').click({timeout:4000});
