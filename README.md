@@ -189,3 +189,5 @@ Preview deployment 2026-12-02: replace Home in-flow chapter card with always-exp
 Preview deployment (2026-12-04): unify compact floating menus (Home and Explore behavior; responsive), reorganize Reflections into clear topic groups with search/filter preserved, and split Expressions into Everyday Wellbeing and Ayurveda Enthusiasts using existing source-backed links. Production site unchanged.
 
 Preview CSS refinement (2026-12-04): match the shared compact navigation radius and refresh the stylesheet URL after the editorial organization rollout.
+
+Preview deployment (2026-12-04): reduce vertical space in the Reflections reading room on desktop only. Heading/search share a row, topic filters and view controls are compact, and topic/card gaps are reduced. Mobile layout intentionally unchanged.
