@@ -341,6 +341,27 @@ jobs:
                 await page.locator('#primary-nav').getByRole('link',{name:label,exact:true}).click({timeout:4000});
                 await visible(id);
               }
+              // Reading room density: desktop filter controls should fit in a
+              // short discovery toolbar, with the approved mobile layout untouched.
+              for(const width of [1024,1440,1830]){
+                await page.setViewportSize({width,height:900});
+                await page.goto('http://127.0.0.1:8877/#/reflections',{waitUntil:'domcontentloaded'});
+                const g=await page.evaluate(()=>{
+                  const box=sel=>document.querySelector(sel).getBoundingClientRect();
+                  const shell=box('#page-reflections .aj-library-shell');
+                  const header=box('#page-reflections .aj-library-header');
+                  const heading=box('#page-reflections .aj-library-heading');
+                  const search=box('#page-reflections .aj-library-search');
+                  const firstTitle=box('#page-reflections .aj-reflection-group-title');
+                  return {shellHeight:shell.height,headerHeight:header.height,headingX:heading.x,searchX:search.x,searchTop:search.top,firstTitleTop:firstTitle.top,scrollWidth:document.documentElement.scrollWidth};
+                });
+                console.log('REFLECTIONS COMPACT',width,JSON.stringify(g));
+                if(g.shellHeight>(width<1200?380:340))throw new Error('Desktop reading room controls take too much vertical space at '+width+': '+JSON.stringify(g));
+                if(g.searchX<=g.headingX+30)throw new Error('Desktop reading room search is not alongside its heading at '+width);
+                if(g.scrollWidth>width+3)throw new Error('Desktop Reflections horizontal overflow at '+width);
+              }
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/reflections',{waitUntil:'domcontentloaded'});
               await page.locator('#primary-nav').getByRole('link',{name:'Reflections',exact:true}).click();
               if((await page.locator('#reflection-grid .aj-reflection-group-title').count())!==4)throw new Error('All topics should be separated into four clearly titled groups');
               if((await page.locator('#reflection-grid a.reflection-card').count())!==8)throw new Error('All eight reflections and resources must remain present');
