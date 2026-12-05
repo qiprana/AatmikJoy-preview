@@ -46,9 +46,11 @@ jobs:
           for (const id of ['page-home','page-explore','page-reflections','page-connect','page-products','page-today','reflection-grid','reflection-resource-grid','reflection-topic-select','reflection-search-toggle','reflection-search','site-search-dialog','primary-nav','menu-toggle']) {
             assert(html.includes('id="' + id + '"'), 'Missing required navigation UI element: ' + id);
           }
-          for (const route of ['home','explore','reflections','connect','products']) {
+          for (const route of ['home','explore','reflections','connect','spaces']) {
             assert(html.includes('href="#/' + route + '"'), 'Missing link: ' + route);
           }
+          assert(js.includes("rawPage === 'spaces' ? 'products'"), 'Old Products route alias must continue working');
+          assert(html.includes('class="aj-spaces-grid"') || html.includes('aj-spaces-grid'), 'New Spaces cards are missing');
           console.log('Navigation startup and required links passed.');
           NODE
       - name: Prepare separate preview site
