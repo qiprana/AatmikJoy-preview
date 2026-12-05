@@ -205,3 +205,5 @@ Preview publish (2026-12-04): consolidate hero title scale, gradient, waves and 
 Preview publish (2026-12-04): scroll-aware Reflection contents, newest-first and grouped-by-theme views, and unnumbered clickable Home Glimpses. Fixed Reflections view button selection after browser QA caught an initialization error. Preview source branch feature/today-self-care-planner; production unchanged.
 
 Preview QA (2026-12-04): fix article TOC highlighting lag and ensure Glimpses/deep-linked headings align just beneath the sticky header. Source article assets are cache-busted to v2; tests now measure heading and header positions rather than only checking URL presence. Production unchanged.
+
+Preview publish (2026-12-04): rename Expressions to Spaces with the approved product-tile layout, honest project statuses and two collections; introduce #/spaces while preserving old #/products bookmarks. Preserve production-only Today's four-step pause and two-minute meditation in the source feature branch before production merge. Run responsive browser QA before merging.
