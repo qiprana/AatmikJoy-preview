@@ -461,8 +461,8 @@ jobs:
                 const link=spaces.locator('#'+id);
                 if(await link.getAttribute('target'))throw new Error('Project navigation must stay in the current tab, not a blocked popup: '+id);
               }
-              const learning=spaces.locator('#space-ayurveda-professionals');
-              if((await learning.getAttribute('target'))!=='_blank'||!(await learning.getAttribute('rel')).includes('noopener'))throw new Error('Existing learning resource must keep its safe new-tab link');
+              const learningLink=spaces.locator('#space-ayurveda-professionals');
+              if((await learningLink.getAttribute('target'))!=='_blank'||!(await learningLink.getAttribute('rel')).includes('noopener'))throw new Error('Existing learning resource must keep its safe new-tab link');
               // Intercept navigation to external sites so this verifies click
               // behavior without relying on remote uptime during local tests.
               for(const [id,url] of [['space-innerdivine','https://innerdivine.aatmikjoy.me/'],['space-vedini','https://vedini.stream/']]){
