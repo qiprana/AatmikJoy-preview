@@ -197,3 +197,5 @@ Preview publish (2026-12-04): compact the Explore page into a three-pathway dire
 Preview deployment (2026-12-04): Reflections editorial reading room, Option 1. Five AatmikJoy articles appear first in a quiet two-column grid, with collapsed search and compact Topics dropdown; three external links are separated as Further Reading. Browser QA checks responsive layout, search, topic filtering, original links, and resources. Source feature/today-self-care-planner; production unchanged.
 
 Preview publish (2026-12-04): refine the new Reflections search to match actual article text rather than a shared source label; refresh JS and retest article-first layout and filters. Production unchanged.
+
+Preview publish (2026-12-04): Home vertical compaction. Shorten oversized hero/section paddings, tighten the wholeness and glimpses reading rhythm, and reduce repeated spacing in nine wellbeing doorway cards. Preserve original five Home chapters, content, links, colors, artwork and shared compact floating menu. Test mobile/tablet/desktop. Production unchanged.
