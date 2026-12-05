@@ -149,6 +149,73 @@ jobs:
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               console.log('PASS: Home sections and nine doorway cards compact, responsive and linked');
 
+              // The remaining pages share the same title, gradient, brand and
+              // waves rhythm. Home remains the reference for visual height; the
+              // Reflections library is deliberately shorter to show articles first.
+              const sharedHeroes=[
+                {route:'explore',sel:'#page-explore > .aj-unified-hero'},
+                {route:'connect',sel:'#page-connect > .aj-unified-hero'},
+                {route:'voice',sel:'#page-voice > .aj-unified-hero'},
+                {route:'journey',sel:'#page-journey > .aj-unified-hero'},
+                {route:'products',sel:'#page-products > .aj-unified-hero'},
+                {route:'reflections',sel:'#page-reflections > .aj-unified-hero',short:true},
+                {route:'today',sel:'#page-today .aj-today-head',today:true},
+                {route:'swaadhaya',sel:'#page-swaadhaya > .subhero'},
+                {route:'bitbybit',sel:'#page-bitbybit > .subhero'},
+                {route:'vedini',sel:'#page-vedini > .subhero'},
+                {route:'join',sel:'#page-join > .subhero'}
+              ];
+              for(const width of [390,768,1440]){
+                await page.setViewportSize({width,height:900});
+                const heroResults=[];
+                for(const h of sharedHeroes){
+                  await page.goto('http://127.0.0.1:8877/#/'+h.route,{waitUntil:'domcontentloaded'});
+                  await page.locator(h.sel).waitFor({state:'visible',timeout:5000});
+                  const geo=await page.locator(h.sel).evaluate((el,{today})=>{
+                    const r=el.getBoundingClientRect();
+                    const title=el.querySelector('h1');
+                    const cs=getComputedStyle(title);
+                    const own=getComputedStyle(el);
+                    const bg=today?getComputedStyle(el,'::before').backgroundImage:own.backgroundImage;
+                    return {height:r.height,titleSize:parseFloat(cs.fontSize),titleAlign:cs.textAlign,background:bg,
+                      titleWidth:title.getBoundingClientRect().width,heroWidth:r.width,
+                      pageScrollWidth:document.documentElement.scrollWidth,bodyScrollHeight:document.body.scrollHeight};
+                  },{today:!!h.today});
+                  heroResults.push({route:h.route,height:Math.round(geo.height),titleSize:geo.titleSize});
+                  if(!geo.background.includes('gradient'))throw new Error('Shared hero gradient missing for '+h.route+' at '+width);
+                  if(geo.titleAlign!=='center')throw new Error('Shared hero heading not centered for '+h.route+' at '+width);
+                  if(geo.titleSize<31||geo.titleSize>59)throw new Error('Inconsistent hero title size at '+h.route+': '+JSON.stringify(geo));
+                  if(geo.height>(width>=1000?465:545))throw new Error('Oversized hero at '+h.route+' width '+width+': '+JSON.stringify(geo));
+                  if(geo.height<(h.short?160:250))throw new Error('Hero collapsed at '+h.route+' width '+width+': '+JSON.stringify(geo));
+                  if(geo.pageScrollWidth>width+3)throw new Error('Horizontal overflow on '+h.route+' at '+width+': '+JSON.stringify(geo));
+                }
+                console.log('SHARED HERO RHYTHM',width,JSON.stringify(heroResults));
+              }
+              for(const slug of ['what-is-aatmikjoy','what-is-health-and-healing','ayurveda-a-pathway-to-healthy-living','yoga-what-are-we-identified-with','understanding-a-consultation']){
+                await page.setViewportSize({width:390,height:900});
+                await page.goto('http://127.0.0.1:8877/reflections/'+slug+'/',{waitUntil:'domcontentloaded'});
+                const articleGeo=await page.evaluate(()=>{
+                  const hero=document.querySelector('body.reflection-article .hero');
+                  if(!hero)return null;
+                  const title=hero.querySelector('h1');
+                  return {height:hero.getBoundingClientRect().height,
+                    titleSize:parseFloat(getComputedStyle(title).fontSize),
+                    background:getComputedStyle(hero).backgroundImage,
+                    scrollWidth:document.documentElement.scrollWidth,
+                    chapterCount:document.querySelectorAll('article.article').length};
+                });
+                if(!articleGeo)throw new Error('Article hero missing '+slug);
+                if(!articleGeo.background.includes('gradient')||articleGeo.titleSize<31||articleGeo.titleSize>48)
+                  throw new Error('Article hero lacks shared visual style '+slug+': '+JSON.stringify(articleGeo));
+                if(articleGeo.height>620||articleGeo.scrollWidth>393||!articleGeo.chapterCount)
+                  throw new Error('Article layout cramped or overflowing '+slug+': '+JSON.stringify(articleGeo));
+                console.log('ARTICLE HERO',slug,JSON.stringify(articleGeo));
+              }
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              console.log('PASS: shared compact heroes across main pages and five Reflection articles');
+
+
               const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               const philosophyBackground=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               if(purposeBackground.border!=='0px'||philosophyBackground.border!=='0px')throw new Error('Sections should have no dividing borders');
