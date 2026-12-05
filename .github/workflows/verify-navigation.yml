@@ -367,6 +367,33 @@ jobs:
               await page.goto('http://127.0.0.1:8877/#/explore/psychology',{waitUntil:'domcontentloaded'});
               await page.waitForTimeout(150);
               if(!(await page.locator('#explore-psychology').evaluate(el=>el.open)))throw new Error('Explore deep link to Mind & Emotions no longer expands its topic');
+
+              // Subtle Awareness now has distinct Ayurvedic and Yogic context,
+              // gentle pranayama examples, and the original deep-link target.
+              for(const width of [390,768,1440]){
+                await page.setViewportSize({width,height:900});
+                await page.goto('http://127.0.0.1:8877/#/explore/energy',{waitUntil:'domcontentloaded'});
+                const energy=page.locator('#explore-energy');
+                if(!(await energy.evaluate(el=>el.open)))throw new Error('Energy deep link did not open at width '+width);
+                if((await energy.locator('summary strong').textContent()).trim()!=='Energy & Subtle Awareness')
+                  throw new Error('Energy topic renaming is missing at '+width);
+                const body=await energy.locator('.topic-body').innerText();
+                for(const term of ['prana','pranamaya kosha','Ayurveda','Yoga','Nadi Shodhana','Bhramari','without holding the breath']){
+                  if(!body.includes(term))throw new Error('Energy topic missing '+term+' at '+width);
+                }
+                if((await energy.locator('.topic-body p').count())!==5)throw new Error('Energy topic should remain readable in five short paragraphs');
+                const geometry=await page.evaluate(()=>({
+                  scrollWidth:document.documentElement.scrollWidth,
+                  viewport:innerWidth,
+                  titleWidth:document.querySelector('#explore-energy summary strong').getBoundingClientRect().width
+                }));
+                console.log('ENERGY EXPLORE',width,JSON.stringify(geometry));
+                if(geometry.scrollWidth>width+3)throw new Error('Energy accordion creates horizontal overflow at '+width+': '+JSON.stringify(geometry));
+              }
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/explore',{waitUntil:'domcontentloaded'});
+              console.log('PASS: Energy & Subtle Awareness Ayurveda, Yoga and gentle breath techniques');
+
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               console.log('PASS: Explore topic layout, mobile overflow and deep links');
 
