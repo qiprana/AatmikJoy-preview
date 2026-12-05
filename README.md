@@ -209,3 +209,5 @@ Preview QA (2026-12-04): fix article TOC highlighting lag and ensure Glimpses/de
 Preview publish (2026-12-04): rename Expressions to Spaces with the approved product-tile layout, honest project statuses and two collections; introduce #/spaces while preserving old #/products bookmarks. Preserve production-only Today's four-step pause and two-minute meditation in the source feature branch before production merge. Run responsive browser QA before merging.
 
 Preview publish (2026-12-04): repair Spaces external project links. InnerDivine now uses its configured domain innerdivine.aatmikjoy.me, Vedini uses vedini.stream directly. Both open in the same tab rather than a new tab. Confirm targets, in-tab navigation, and check domain availability. Voice wording is only suggested in conversation and remains unchanged.
+
+Preview publish (2026-12-04): reduce oversized desktop spacing between the Spaces hero and its Everyday Wellbeing section, preserving the original hero and mobile card layouts. Browser smoke test measures the vertical gap at desktop and checks no overlap. The Voice wording remains unchanged in source.
