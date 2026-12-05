@@ -274,7 +274,7 @@ jobs:
                 ['journey','journey-learning','Learning & certifications'],
                 ['explore','explore-emotions-section','Mind & Emotions'],
                 ['connect','connect-consultations','Personalized wellbeing'],
-                ['reflections','reflections-library','Browse articles'],
+                ['reflections','reflections-library','Read reflections'],
                 ['products','expression-ayurveda-enthusiasts','Ayurveda enthusiasts'],
                 ['today','today-choose','My moments']
               ];
