@@ -385,34 +385,61 @@ jobs:
                 await page.locator('#primary-nav').getByRole('link',{name:label,exact:true}).click({timeout:4000});
                 await visible(id);
               }
-              // Reading room density: desktop filter controls should fit in a
-              // short discovery toolbar, with the approved mobile layout untouched.
-              for(const width of [1024,1440,1830]){
+              // Option 1: articles are first, search is collapsed by default,
+              // and the external readings are clearly separate from original writing.
+              for(const width of [390,768,1024,1440,1830]){
                 await page.setViewportSize({width,height:900});
                 await page.goto('http://127.0.0.1:8877/#/reflections',{waitUntil:'domcontentloaded'});
+                if((await page.locator('#reflection-grid a.reflection-card').count())!==5)throw new Error('Expected five original AatmikJoy reflections');
+                if((await page.locator('#reflection-resource-grid a.aj-reading-resource').count())!==3)throw new Error('Expected three external shared resources');
+                if(await page.locator('#page-reflections .aj-view-picker, #page-reflections .filter-list').count())throw new Error('Oversized controls remain on editorial reading room');
+                if(await page.locator('#reflection-search-panel').isVisible())throw new Error('Search is not collapsed initially');
                 const g=await page.evaluate(()=>{
-                  const box=sel=>document.querySelector(sel).getBoundingClientRect();
-                  const shell=box('#page-reflections .aj-library-shell');
-                  const header=box('#page-reflections .aj-library-header');
-                  const heading=box('#page-reflections .aj-library-heading');
-                  const search=box('#page-reflections .aj-library-search');
-                  const firstTitle=box('#page-reflections .aj-reflection-group-title');
-                  return {shellHeight:shell.height,headerHeight:header.height,headingX:heading.x,searchX:search.x,searchTop:search.top,firstTitleTop:firstTitle.top,scrollWidth:document.documentElement.scrollWidth};
+                  const box=selector=>document.querySelector(selector).getBoundingClientRect();
+                  const hero=box('#page-reflections > .aj-reflections-opening');
+                  const first=box('#reflection-grid .reflection-card');
+                  const second=box('#reflection-grid .reflection-card:nth-child(2)');
+                  const toolbar=box('#page-reflections .aj-reading-room-toolbar');
+                  const resources=box('#reflections-further-reading');
+                  return {heroHeight:hero.height,firstTop:first.top,heroBottom:hero.bottom,
+                    toolbarHeight:toolbar.height,firstX:first.x,secondX:second.x,
+                    resourcesTop:resources.top,scrollWidth:document.documentElement.scrollWidth};
                 });
-                console.log('REFLECTIONS COMPACT',width,JSON.stringify(g));
-                if(g.shellHeight>(width<1200?380:340))throw new Error('Desktop reading room controls take too much vertical space at '+width+': '+JSON.stringify(g));
-                if(g.searchX<=g.headingX+30)throw new Error('Desktop reading room search is not alongside its heading at '+width);
-                if(g.scrollWidth>width+3)throw new Error('Desktop Reflections horizontal overflow at '+width);
+                console.log('REFLECTIONS ARTICLE FIRST',width,JSON.stringify(g));
+                if(g.firstTop>g.heroBottom+195)throw new Error('Reflections buried beneath controls at '+width+': '+JSON.stringify(g));
+                if(g.toolbarHeight>125)throw new Error('Editorial reading toolbar too tall at '+width+': '+JSON.stringify(g));
+                if(width>=1024 && g.heroHeight>330)throw new Error('Reflections hero still too tall at '+width+': '+JSON.stringify(g));
+                if(width<=390 && Math.abs(g.firstX-g.secondX)>3)throw new Error('Mobile article cards should stack at '+width);
+                if(width>=1024 && Math.abs(g.firstX-g.secondX)<30)throw new Error('Desktop article cards should use two columns at '+width);
+                if(g.scrollWidth>width+3)throw new Error('Reflections horizontal overflow at '+width);
               }
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/reflections',{waitUntil:'domcontentloaded'});
-              await page.locator('#primary-nav').getByRole('link',{name:'Reflections',exact:true}).click();
-              if((await page.locator('#reflection-grid .aj-reflection-group-title').count())!==4)throw new Error('All topics should be separated into four clearly titled groups');
-              if((await page.locator('#reflection-grid a.reflection-card').count())!==8)throw new Error('All eight reflections and resources must remain present');
-              await page.locator('button[data-filter="ayurveda"]').click({timeout:4000});
-              if(await page.locator('#reflection-grid .aj-reflection-group-title').count())throw new Error('Filtered topic should not repeat group headings');
-              console.log('AYURVEDA CARDS',await page.locator('#reflection-grid a.reflection-card').count());
-              await page.locator('button[data-filter="all"]').click();
+              if(!(await page.locator('#reflection-grid a.reflection-card').first().getAttribute('href')).includes('what-is-aatmikjoy'))throw new Error('Editorial first article should be What is AatmikJoy');
+              const topics=page.locator('#reflection-topic-select');
+              await topics.selectOption('ayurveda');
+              if((await page.locator('#reflection-grid .reflection-card').count())!==1)throw new Error('Ayurveda should show one original article');
+              if((await page.locator('#reflection-resource-grid .aj-reading-resource').count())!==1)throw new Error('Ayurveda should show one shared resource');
+              await topics.selectOption('women');
+              if((await page.locator('#reflection-grid .reflection-card').count())!==0)throw new Error('Women wellbeing should not mislabel external resources as original articles');
+              if((await page.locator('#reflection-resource-grid .aj-reading-resource').count())!==1)throw new Error('Women wellbeing resource is missing');
+              await topics.selectOption('all');
+              const searchToggle=page.locator('#reflection-search-toggle');
+              await searchToggle.click();
+              if(!(await page.locator('#reflection-search-panel').isVisible()))throw new Error('Search toggle failed to expand');
+              await page.locator('#reflection-search').fill('AatmikJoy');
+              if((await page.locator('#reflection-grid .reflection-card').count())!==1)throw new Error('Search did not filter original reflections');
+              if(await page.locator('#reflection-resource-grid .aj-reading-resource').count())throw new Error('Search did not filter shared resources');
+              await page.locator('#reflection-search').fill('this-phrase-should-not-match-anything');
+              if(!(await page.locator('#no-reflections').isVisible()))throw new Error('No matches feedback missing');
+              await page.locator('#reflection-search').press('Escape');
+              if(await page.locator('#reflection-search-panel').isVisible())throw new Error('Escape should close search');
+              if((await page.locator('#reflection-grid .reflection-card').count())!==5)throw new Error('Close search did not restore all original articles');
+              if((await page.locator('#reflection-resource-grid .aj-reading-resource').count())!==3)throw new Error('Close search did not restore external readings');
+              for(const resource of await page.locator('#reflection-resource-grid .aj-reading-resource').all()){
+                if((await resource.getAttribute('target'))!=='_blank')throw new Error('External reading should open in a new tab');
+                if(!(await resource.getAttribute('rel')).includes('noopener'))throw new Error('External reading requires safe links');
+              }
               await page.locator('#reflection-grid a.reflection-card[href="reflections/what-is-aatmikjoy/"]').click({timeout:4000});
               console.log('ARTICLE URL',page.url());
               if(!page.url().includes('/reflections/what-is-aatmikjoy/'))throw new Error('Article link did not navigate');
