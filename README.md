@@ -211,3 +211,5 @@ Preview publish (2026-12-04): rename Expressions to Spaces with the approved pro
 Preview publish (2026-12-04): repair Spaces external project links. InnerDivine now uses its configured domain innerdivine.aatmikjoy.me, Vedini uses vedini.stream directly. Both open in the same tab rather than a new tab. Confirm targets, in-tab navigation, and check domain availability. Voice wording is only suggested in conversation and remains unchanged.
 
 Preview publish (2026-12-04): reduce oversized desktop spacing between the Spaces hero and its Everyday Wellbeing section, preserving the original hero and mobile card layouts. Browser smoke test measures the vertical gap at desktop and checks no overlap. The Voice wording remains unchanged in source.
+
+Preview publish (2026-12-04): finalize the two-paragraph The Voice opening exactly as approved, ending with 'the ancient wisdom and sciences.' without naming traditions. Preserve all subsequent writing and the approved compact Spaces spacing. Browser QA verifies both paragraphs and page navigation before production merge.
