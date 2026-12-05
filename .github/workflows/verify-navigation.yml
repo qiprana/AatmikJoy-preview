@@ -113,6 +113,42 @@ jobs:
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               console.log('PASS: Home uses compact navigation with centered reading content');
+
+              // Home content compaction keeps all five chapters, nine links, and
+              // readability across desktop/tablet/mobile; it does not shrink the
+              // page to fit the floating navigator.
+              for(const width of [390,768,1024,1440,1830]){
+                await page.setViewportSize({width,height:900});
+                await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+                const metrics=await page.evaluate(()=>{
+                  const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+                  const hero=rect('#page-home .home-v8-hero');
+                  const sections=['.home-v8-intent','.home-v9-philosophy','.aj-home-everyday','.aj-home-glimpses','.aj-home-begin'].map(s=>rect('#page-home '+s));
+                  const cards=[...document.querySelectorAll('#page-home .aj-dimension-grid .aj-dimension')].map(el=>el.getBoundingClientRect());
+                  const links=[...document.querySelectorAll('#page-home .aj-dimension-grid .aj-dimension')].every(el=>!!el.getAttribute('href'));
+                  const chapterLayout=rect('#page-home .home-v8-intent-layout');
+                  return {heroHeight:hero.height,sectionHeights:sections.map(s=>s.height),
+                    maxCardHeight:Math.max(...cards.map(r=>r.height)),
+                    cardCount:cards.length,allLinked:links,
+                    contentLeft:chapterLayout.left,contentRight:chapterLayout.right,
+                    scrollWidth:document.documentElement.scrollWidth};
+                });
+                console.log('HOME COMPACT CONTENT',width,JSON.stringify(metrics));
+                if(metrics.cardCount!==9||!metrics.allLinked)throw new Error('Home chapter compaction lost a doorway at '+width);
+                if(metrics.scrollWidth>width+3)throw new Error('Home compaction horizontal overflow at '+width);
+                if(metrics.sectionHeights.some(height=>height<90))throw new Error('Home content appears collapsed or missing at '+width);
+                if(width>=1024){
+                  if(metrics.heroHeight>405)throw new Error('Home desktop hero still overly tall at '+width+': '+JSON.stringify(metrics));
+                  if(metrics.sectionHeights[0]>420||metrics.sectionHeights[3]>570)throw new Error('Home section remains oversized at '+width+': '+JSON.stringify(metrics));
+                  if(metrics.maxCardHeight>275)throw new Error('Home doorway cards take too much space at '+width+': '+JSON.stringify(metrics));
+                  if(Math.abs(metrics.contentLeft-(width-metrics.contentRight))>45)throw new Error('Home reading content shifted at '+width+': '+JSON.stringify(metrics));
+                }
+                if(width<=390 && metrics.maxCardHeight>205)throw new Error('Mobile doorway cards are too tall at '+width);
+              }
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              console.log('PASS: Home sections and nine doorway cards compact, responsive and linked');
+
               const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               const philosophyBackground=await page.locator('#page-home .home-v9-philosophy').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
               if(purposeBackground.border!=='0px'||philosophyBackground.border!=='0px')throw new Error('Sections should have no dividing borders');
