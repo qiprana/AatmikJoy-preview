@@ -486,12 +486,16 @@ jobs:
                   return {columnCount:new Set(positions.map(v=>Math.round(v))).size,
                     cardHeight:first.height,cardWidth:first.width,
                     overflow:document.documentElement.scrollWidth,windowWidth:innerWidth,
+                    introGap:document.querySelector('#expression-everyday .aj-expression-collection-heading .eyebrow').getBoundingClientRect().top-
+                      document.querySelector('#page-products > .aj-unified-hero').getBoundingClientRect().bottom,
                     navLabel:document.querySelector('a[data-nav="products"]').textContent.trim()};
                 });
                 console.log('SPACES LAYOUT',width,JSON.stringify(geometry));
                 if(geometry.columnCount!==columns)throw new Error('Spaces cards incorrect column count at '+width+': '+JSON.stringify(geometry));
                 if(geometry.overflow>width+3)throw new Error('Spaces overflow viewport '+width+': '+JSON.stringify(geometry));
                 if(geometry.cardHeight<225||geometry.cardHeight>510)throw new Error('Spaces cards not readable or too tall at '+width+': '+JSON.stringify(geometry));
+                if(width>=931 && geometry.introGap>75)throw new Error('Spaces heading begins too far below the hero at '+width+': '+JSON.stringify(geometry));
+                if(geometry.introGap<12)throw new Error('Spaces section overlaps the hero at '+width+': '+JSON.stringify(geometry));
               }
               await page.setViewportSize({width:1440,height:900});
               // Preserve old bookmarks even though all new links use /spaces.
