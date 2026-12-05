@@ -213,3 +213,5 @@ Preview publish (2026-12-04): repair Spaces external project links. InnerDivine 
 Preview publish (2026-12-04): reduce oversized desktop spacing between the Spaces hero and its Everyday Wellbeing section, preserving the original hero and mobile card layouts. Browser smoke test measures the vertical gap at desktop and checks no overlap. The Voice wording remains unchanged in source.
 
 Preview publish (2026-12-04): finalize the two-paragraph The Voice opening exactly as approved, ending with 'the ancient wisdom and sciences.' without naming traditions. Preserve all subsequent writing and the approved compact Spaces spacing. Browser QA verifies both paragraphs and page navigation before production merge.
+
+Preview publish (2026-12-04): Explore topic Energy Work becomes Energy & Subtle Awareness, adding distinct Ayurveda/Yoga prana perspectives, the five vata subtypes, pranamaya kosha, gentle Nadi Shodhana/Bhramari/breath awareness/meditation examples, and respectful context for other traditions. Keeps explore/energy deep link and all ten Explore topics, updates search. Browser QA verifies readability and mobile/desktop overflow.
