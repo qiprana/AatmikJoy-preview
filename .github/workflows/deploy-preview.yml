@@ -30,6 +30,7 @@ jobs:
         run: |
           node --check site/assets/app.js
           node --check site/assets/today.js
+          node --check site/assets/reflection-scroll-nav-20261204.js
           node <<'NODE'
           const fs = require('node:fs');
           const assert = require('node:assert/strict');
@@ -38,6 +39,10 @@ jobs:
           assert(js.includes("topicSelect.addEventListener('change'"), 'Topics selector must handle change events');
           assert(js.includes("reflectionSearch.addEventListener('input'"), 'Reflections search must remain interactive');
           assert(js.includes("searchToggle.addEventListener('click'"), 'Compact search button must open the search field');
+          assert(js.includes("viewSwitchers.forEach(button => button.addEventListener('click'"), 'Reading layout toggles must be interactive');
+          assert(html.includes('data-reflection-view="themes"'), 'By theme reading option is missing');
+          assert(html.includes('class="aj-glimpse-story"'), 'Clickable Glimpses are missing');
+
           for (const id of ['page-home','page-explore','page-reflections','page-connect','page-products','page-today','reflection-grid','reflection-resource-grid','reflection-topic-select','reflection-search-toggle','reflection-search','site-search-dialog','primary-nav','menu-toggle']) {
             assert(html.includes('id="' + id + '"'), 'Missing required navigation UI element: ' + id);
           }
