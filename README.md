@@ -195,3 +195,5 @@ Preview deployment (2026-12-04): reduce vertical space in the Reflections readin
 Preview publish (2026-12-04): compact the Explore page into a three-pathway directory and side-by-side theme introductions with ten preserved expandable topics. Reduce excess vertical spacing on desktop and mobile; preserve deep links and the production site. Source: feature/today-self-care-planner.
 
 Preview deployment (2026-12-04): Reflections editorial reading room, Option 1. Five AatmikJoy articles appear first in a quiet two-column grid, with collapsed search and compact Topics dropdown; three external links are separated as Further Reading. Browser QA checks responsive layout, search, topic filtering, original links, and resources. Source feature/today-self-care-planner; production unchanged.
+
+Preview publish (2026-12-04): refine the new Reflections search to match actual article text rather than a shared source label; refresh JS and retest article-first layout and filters. Production unchanged.
