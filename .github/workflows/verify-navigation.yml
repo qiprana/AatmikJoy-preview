@@ -149,6 +149,24 @@ jobs:
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               console.log('PASS: Home sections and nine doorway cards compact, responsive and linked');
 
+              // Glimpses are readable links to the three matching story passages.
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              const glimpseLinks=page.locator('#page-home .aj-glimpses-mini a.aj-glimpse-story');
+              if((await glimpseLinks.count())!==3)throw new Error('Home should have three clickable Glimpses');
+              for(const [i,id] of ['grandmom','ayurveda-teachers','an-acquaintance'].entries()){
+                const link=glimpseLinks.nth(i);
+                const url=await link.getAttribute('href');
+                if(!url.endsWith('/#'+id))throw new Error('Glimpse links to the wrong story passage: '+url);
+                if(/^(01|02|03)$/.test((await link.innerText()).trim().split('\\n')[0]))throw new Error('Numbered Glimpses are still displayed');
+              }
+              await glimpseLinks.nth(1).click({timeout:4000});
+              if(!page.url().endsWith('/reflections/what-is-aatmikjoy/#ayurveda-teachers'))throw new Error('Teacher Glimpse did not open its article section');
+              if(!(await page.locator('#ayurveda-teachers').isVisible()))throw new Error('Teacher story anchor is missing');
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              console.log('PASS: Three unnumbered Glimpses deep-link to their original story sections');
+
+
               // The remaining pages share the same title, gradient, brand and
               // waves rhythm. Home remains the reference for visual height; the
               // Reflections library is deliberately shorter to show articles first.
@@ -214,6 +232,49 @@ jobs:
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               console.log('PASS: shared compact heroes across main pages and five Reflection articles');
+
+              // Scroll-driven reading TOC highlights without any clicks.
+              for(const slug of ['what-is-aatmikjoy','what-is-health-and-healing','ayurveda-a-pathway-to-healthy-living','yoga-what-are-we-identified-with','understanding-a-consultation']){
+                await page.setViewportSize({width:1440,height:900});
+                await page.goto('http://127.0.0.1:8877/reflections/'+slug+'/',{waitUntil:'domcontentloaded'});
+                const tocLinks=page.locator('aside.toc a[href^="#"]');
+                const total=await tocLinks.count();
+                if(total<1)throw new Error('Article has no section links '+slug);
+                const current=page.locator('aside.toc a[aria-current="location"]');
+                if((await current.count())!==1)throw new Error('Article must highlight one active section '+slug);
+                const index=Math.min(1,total-1);
+                const targetId=(await tocLinks.nth(index).getAttribute('href')).slice(1);
+                await page.evaluate(id => {
+                  const target=document.getElementById(id);
+                  const destination=window.scrollY+target.getBoundingClientRect().top-140;
+                  window.scrollTo({top:destination,behavior:'instant'});
+                },targetId);
+                await page.waitForTimeout(200);
+                if((await current.getAttribute('href'))!=='#'+targetId)throw new Error('Scroll failed to highlight section '+slug+' #'+targetId+', got '+await current.getAttribute('href'));
+              }
+              await page.setViewportSize({width:390,height:844});
+              await page.goto('http://127.0.0.1:8877/reflections/what-is-aatmikjoy/',{waitUntil:'domcontentloaded'});
+              const articleMobileToc=page.locator('aside.toc');
+              await articleMobileToc.waitFor({state:'visible',timeout:5000});
+              const articleToggle=articleMobileToc.locator('.aj-article-toc-toggle');
+              if(!(await articleToggle.isVisible()))throw new Error('Reflection mobile chapter control is not visible');
+              if((await articleToggle.getAttribute('aria-expanded'))!=='false')throw new Error('Mobile chapters should start collapsed');
+              await articleToggle.click();
+              if((await articleToggle.getAttribute('aria-expanded'))!=='true')throw new Error('Mobile chapter menu did not expand');
+              await articleMobileToc.locator('a[href="#ayurveda-teachers"]').click();
+              await page.waitForTimeout(1000);
+              if((await articleToggle.getAttribute('aria-expanded'))!=='false')throw new Error('Mobile chapter menu did not close after selection');
+              if((await articleMobileToc.locator('a[aria-current="location"]').getAttribute('href'))!=='#ayurveda-teachers')throw new Error('Mobile chapter current heading did not update');
+              const mobileTocGeometry=await page.evaluate(()=>({
+                scrollWidth:document.documentElement.scrollWidth,
+                menuRight:document.querySelector('.toc').getBoundingClientRect().right,
+                viewport:innerWidth
+              }));
+              if(mobileTocGeometry.scrollWidth>393||mobileTocGeometry.menuRight>mobileTocGeometry.viewport+1)throw new Error('Mobile chapter menu overflows: '+JSON.stringify(mobileTocGeometry));
+              await page.setViewportSize({width:1440,height:900});
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              console.log('PASS: Reflection scroll tracking and compact mobile chapter navigation');
+
 
 
               const purposeBackground=await page.locator('#page-home .home-v8-intent').evaluate(el=>({image:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth}));
@@ -518,7 +579,17 @@ jobs:
               }
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/reflections',{waitUntil:'domcontentloaded'});
-              if(!(await page.locator('#reflection-grid a.reflection-card').first().getAttribute('href')).includes('what-is-aatmikjoy'))throw new Error('Editorial first article should be What is AatmikJoy');
+              if(!(await page.locator('#reflection-grid a.reflection-card').first().getAttribute('href')).includes('understanding-a-consultation'))throw new Error('Newest article should appear first in Latest reflections');
+              if((await page.locator('#reflection-list-title').textContent()).trim()!=='Latest reflections')throw new Error('Default Reflections collection is not Latest');
+              if((await page.locator('button[data-reflection-view="latest"]').getAttribute('aria-pressed'))!=='true')throw new Error('Latest reading mode must be selected initially');
+              await page.locator('button[data-reflection-view="themes"]').click();
+              const groupedTitles=await page.locator('#reflection-grid .aj-reflection-theme-heading h3').allTextContents();
+              if(JSON.stringify(groupedTitles)!==JSON.stringify(['Health & Healing','Ayurveda','Yoga & Inner Inquiry']))throw new Error('Reflections theme groups are missing or out of order: '+JSON.stringify(groupedTitles));
+              if((await page.locator('#reflection-grid a.reflection-card').count())!==5)throw new Error('By theme view must retain all five original articles');
+              if((await page.locator('button[data-reflection-view="themes"]').getAttribute('aria-pressed'))!=='true')throw new Error('By theme toggle is not active');
+              await page.locator('button[data-reflection-view="latest"]').click();
+              if((await page.locator('#reflection-grid .aj-reflection-theme-heading').count())!==0)throw new Error('Latest view must not include theme headings');
+              if(!(await page.locator('#reflection-grid a.reflection-card').first().getAttribute('href')).includes('understanding-a-consultation'))throw new Error('Switching to Latest must restore newest-first order');
               const topics=page.locator('#reflection-topic-select');
               await topics.selectOption('ayurveda');
               if((await page.locator('#reflection-grid .reflection-card').count())!==1)throw new Error('Ayurveda should show one original article');
