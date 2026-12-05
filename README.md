@@ -207,3 +207,5 @@ Preview publish (2026-12-04): scroll-aware Reflection contents, newest-first and
 Preview QA (2026-12-04): fix article TOC highlighting lag and ensure Glimpses/deep-linked headings align just beneath the sticky header. Source article assets are cache-busted to v2; tests now measure heading and header positions rather than only checking URL presence. Production unchanged.
 
 Preview publish (2026-12-04): rename Expressions to Spaces with the approved product-tile layout, honest project statuses and two collections; introduce #/spaces while preserving old #/products bookmarks. Preserve production-only Today's four-step pause and two-minute meditation in the source feature branch before production merge. Run responsive browser QA before merging.
+
+Preview publish (2026-12-04): repair Spaces external project links. InnerDivine now uses its configured domain innerdivine.aatmikjoy.me, Vedini uses vedini.stream directly. Both open in the same tab rather than a new tab. Confirm targets, in-tab navigation, and check domain availability. Voice wording is only suggested in conversation and remains unchanged.
