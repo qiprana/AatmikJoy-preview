@@ -378,7 +378,7 @@ jobs:
                 if((await energy.locator('summary strong').textContent()).trim()!=='Energy & Subtle Awareness')
                   throw new Error('Energy topic renaming is missing at '+width);
                 const body=await energy.locator('.topic-body').innerText();
-                for(const term of ['prana','pranamaya kosha','Ayurveda','Yoga','Nadi Shodhana','Bhramari','without holding the breath']){
+                for(const term of ['prana','pranamaya kosha','Ayurveda','Yoga','Nadi Shodhana','Bhramari','Pranic Energization Technique (PET)','marma points','acupressure','Emotional Freedom Techniques (EFT/tapping)','Reiki','ThetaHealing']){
                   if(!body.includes(term))throw new Error('Energy topic missing '+term+' at '+width);
                 }
                 if((await energy.locator('.topic-body p').count())!==3)throw new Error('Energy topic should match the two-paragraph-and-question pattern');
@@ -395,7 +395,7 @@ jobs:
               }
               await page.setViewportSize({width:1440,height:900});
               await page.goto('http://127.0.0.1:8877/#/explore',{waitUntil:'domcontentloaded'});
-              console.log('PASS: Energy & Subtle Awareness Ayurveda, Yoga and gentle breath techniques');
+              console.log('PASS: Energy & Subtle Awareness includes Yoga, Ayurveda and six distinct modality references');
 
               await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
               console.log('PASS: Explore topic layout, mobile overflow and deep links');
