@@ -435,26 +435,55 @@ jobs:
 
               if(!(await page.locator('#page-reflections #aj-reading-futures-title').textContent()).includes('Room for many questions'))throw new Error('Editorial roadmap missing');
               if((await page.locator('#page-reflections .aj-reading-futures-grid article').count())!==4)throw new Error('Expected four educational roadmap themes');
-              if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Expressions')throw new Error('Expressions top nav label missing');
-              const expressions=page.locator('#page-products');
-              if((await expressions.locator('.aj-expression-card').count())!==4)throw new Error('Expressions gallery needs four creations');
-              if(await expressions.locator('.product-tile').count())throw new Error('Legacy product card layout remains');
-              if((await expressions.locator('.aj-expression-today').getAttribute('href'))!=='#/today')throw new Error('Today route not preserved');
-              if((await expressions.locator('.aj-expression-therapy').getAttribute('href'))!=='#/connect')throw new Error('Therapy must link to Connect');
-              for(const [klass,url] of [['aj-expression-vedini','https://vedini.stream/'],['aj-expression-innerdivine','https://qiprana.github.io/InnerDivine/']]){
-                const card=expressions.locator('.'+klass);
-                if((await card.getAttribute('href'))!==url)throw new Error(klass+' URL mismatch');
-                if((await card.getAttribute('target'))!=='_blank')throw new Error(klass+' should open external site in a new tab');
-                if(!(await card.getAttribute('rel')).includes('noopener'))throw new Error(klass+' missing safe external link rel');
+              // Spaces restores the approved three-column product tiles while
+              // keeping clear distinctions between active tools, early ideas and links.
+              await page.goto('http://127.0.0.1:8877/#/spaces',{waitUntil:'domcontentloaded'});
+              const spaces=page.locator('#page-products');
+              await spaces.waitFor({state:'visible',timeout:5000});
+              if((await page.locator('#primary-nav a[data-nav="products"]').textContent()).trim()!=='Spaces')throw new Error('Spaces nav label is missing');
+              if((await spaces.locator('h1').textContent()).trim()!=='Spaces')throw new Error('Spaces hero heading missing');
+              if((await spaces.locator('#expression-everyday .product-tile.aj-space-card').count())!==6)throw new Error('Everyday collection needs six real or clearly identified planned spaces');
+              if((await spaces.locator('#expression-ayurveda-enthusiasts .product-tile.aj-space-card').count())!==2)throw new Error('Ayurveda enthusiast collection should preserve two existing resources');
+              if((await spaces.locator('.aj-spaces-future-note').count())!==1)throw new Error('Honest shared-sign-in future note is missing');
+              if((await spaces.locator('#space-today').getAttribute('href'))!=='#/today')throw new Error('Today should remain accessible');
+              if((await spaces.locator('#space-bitbybit').getAttribute('href'))!=='#/bitbybit'||(await spaces.locator('#space-swaadhaya').getAttribute('href'))!=='#/swaadhaya')throw new Error('Working preview links missing');
+              if((await spaces.locator('#space-vedini').getAttribute('href'))!=='#/vedini')throw new Error('Vedini preview link missing');
+              if((await spaces.locator('#space-companion').getAttribute('href'))!=='#/connect')throw new Error('Future wellbeing companion must link to the existing approach, not claim active login');
+              for(const id of ['space-innerdivine','space-ayurveda-professionals']){
+                const link=spaces.locator('#'+id);
+                if((await link.getAttribute('target'))!=='_blank')throw new Error('External project must open in a new tab: '+id);
+                if(!(await link.getAttribute('rel')).includes('noopener'))throw new Error('External project missing safe rel: '+id);
               }
-              if(await expressions.locator('.aj-expression-bitbybit, .aj-expression-swaadhaya').count())throw new Error('Removed gallery items still present');
-
-              if((await expressions.locator('#expression-everyday .aj-expression-card').count())!==4)throw new Error('Everyday collection must preserve all four existing creations');
-              if((await expressions.locator('#expression-ayurveda-enthusiasts .aj-ayurveda-resource').count())!==2)throw new Error('Ayurveda enthusiasts collection must show two real existing learning resources');
-              if(!(await expressions.locator('#expression-ayurveda-title').textContent()).includes('Ayurveda enthusiasts'))throw new Error('Ayurveda enthusiasts section heading missing');
-              if(!(await expressions.locator('.aj-ayurveda-resource[href="reflections/ayurveda-a-pathway-to-healthy-living/"]').count()))throw new Error('Ayurveda reflection resource link missing');
-              if(!(await expressions.locator('#aj-expressions-gallery-title').textContent()).includes('Made with curiosity'))throw new Error('Expressions introduction missing');
-              if(!(await expressions.locator('.aj-hero-subtitle').textContent()).includes('joy of creating'))throw new Error('Expressions hero missing joy of creation');
+              if((await spaces.locator('#space-ayurveda-reflection').getAttribute('href'))!=='reflections/ayurveda-a-pathway-to-healthy-living/')throw new Error('Existing Ayurveda reflection link missing');
+              if(await spaces.locator('input[type="password"], [data-paywall], [data-auth-modal]').count())throw new Error('No logins or paywalls should be presented as available yet');
+              if((await spaces.locator('#space-companion .aj-space-status').textContent()).trim()!=='An idea taking shape')throw new Error('Planned care space should be marked honestly');
+              for(const [width,columns] of [[390,1],[768,2],[1440,3],[1830,3]]){
+                await page.setViewportSize({width,height:900});
+                await page.goto('http://127.0.0.1:8877/#/spaces',{waitUntil:'domcontentloaded'});
+                const geometry=await page.evaluate(()=>{
+                  const grid=document.querySelector('#expression-everyday .aj-spaces-grid');
+                  const cards=[...grid.querySelectorAll('.aj-space-card')];
+                  const positions=cards.map(x=>x.getBoundingClientRect().left);
+                  const first=cards[0].getBoundingClientRect();
+                  return {columnCount:new Set(positions.map(v=>Math.round(v))).size,
+                    cardHeight:first.height,cardWidth:first.width,
+                    overflow:document.documentElement.scrollWidth,windowWidth:innerWidth,
+                    navLabel:document.querySelector('a[data-nav="products"]').textContent.trim()};
+                });
+                console.log('SPACES LAYOUT',width,JSON.stringify(geometry));
+                if(geometry.columnCount!==columns)throw new Error('Spaces cards incorrect column count at '+width+': '+JSON.stringify(geometry));
+                if(geometry.overflow>width+3)throw new Error('Spaces overflow viewport '+width+': '+JSON.stringify(geometry));
+                if(geometry.cardHeight<225||geometry.cardHeight>510)throw new Error('Spaces cards not readable or too tall at '+width+': '+JSON.stringify(geometry));
+              }
+              await page.setViewportSize({width:1440,height:900});
+              // Preserve old bookmarks even though all new links use /spaces.
+              await page.goto('http://127.0.0.1:8877/#/products',{waitUntil:'domcontentloaded'});
+              if(!(await spaces.isVisible()))throw new Error('Old Products bookmarks must open Spaces');
+              await page.goto('http://127.0.0.1:8877/#/today',{waitUntil:'domcontentloaded'});
+              if((await page.locator('#page-today .aj-inner-pause').count())!==1)throw new Error('Production four-step inner pause was lost');
+              if(!(await page.locator('#page-today [data-care-example="meditation"]').first().textContent()).includes('2 min'))throw new Error('Production two-minute meditation shortcut was lost');
+              await page.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
+              console.log('PASS: Spaces restored screenshot tiles and preserved production Today features');
               // The dense everyday grid is scan-friendly without dropping the nine choices.
               if((await page.locator('#page-home .aj-dimension-grid .aj-dimension').count())!==9)throw new Error('Home everyday cards were lost');
               const cardHeight=await page.locator('#page-home .aj-dimension-grid .aj-dimension').first().evaluate(el=>el.getBoundingClientRect().height);
@@ -562,7 +591,7 @@ jobs:
               const heroHeadlineSize=await heroHeadline.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
               if(heroHeadlineSize<48)throw new Error('Home hero title not prominent on desktop: '+heroHeadlineSize);
               if(await page.locator('#page-home .aj-hero-logo').count())throw new Error('Oversized repeated home logo remains');
-              for(const [pageName,pageId] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Expressions','#page-products']]){
+              for(const [pageName,pageId] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Spaces','#page-products']]){
                 await page.locator('#primary-nav').getByRole('link',{name:pageName,exact:true}).click({timeout:4000});
                 await page.locator(pageId).waitFor({state:'visible',timeout:5000});
                 if(!(await page.locator(pageId+' .aj-hero-brand').isVisible()))throw new Error(pageName+' missing editorial eyebrow');
@@ -571,7 +600,7 @@ jobs:
               await page.locator('#primary-nav').getByRole('link',{name:'Home',exact:true}).click({timeout:4000});
 
 
-              for(const [label,id] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Expressions','#page-products'],['Home','#page-home']]){
+              for(const [label,id] of [['Explore','#page-explore'],['Reflections','#page-reflections'],['Connect','#page-connect'],['Spaces','#page-products'],['Home','#page-home']]){
                 await page.locator('#primary-nav').getByRole('link',{name:label,exact:true}).click({timeout:4000});
                 await visible(id);
               }
@@ -651,7 +680,7 @@ jobs:
               for(const width of [320,375,390,430,768,900]){
                 await mobile.setViewportSize({width,height:844});
                 await mobile.goto('http://127.0.0.1:8877/#/home',{waitUntil:'domcontentloaded'});
-                for(const label of ['Home','Explore','Reflections','Connect','Expressions']){
+                for(const label of ['Home','Explore','Reflections','Connect','Spaces']){
                   const link=mobile.locator('#primary-nav').getByRole('link',{name:label,exact:true});
                   if(!(await link.isVisible()))throw new Error('Navigation not immediately visible at '+width+': '+label);
                   const box=await link.boundingBox();
@@ -723,7 +752,7 @@ jobs:
               for(const [hash,selector] of [['#/reflections','#page-reflections'],['#/connect','#page-connect'],['#/products','#page-products']]){
                 await mobile.goto('http://127.0.0.1:8877/'+hash,{waitUntil:'domcontentloaded'});
                 await mobile.locator(selector).waitFor({state:'visible',timeout:5000});
-                if(!(await mobile.locator('#primary-nav').getByRole('link',{name:hash==='#/products'?'Expressions':hash==='#/connect'?'Connect':'Reflections',exact:true}).isVisible()))throw new Error('Mobile tabs disappeared on '+hash);
+                if(!(await mobile.locator('#primary-nav').getByRole('link',{name:hash==='#/products'?'Spaces':hash==='#/connect'?'Connect':'Reflections',exact:true}).isVisible()))throw new Error('Mobile tabs disappeared on '+hash);
               }
               console.log('PASS: desktop and mobile navigation, filters, story links, no JavaScript errors');
             } finally {
