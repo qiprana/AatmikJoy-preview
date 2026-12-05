@@ -35,9 +35,10 @@ jobs:
           const assert = require('node:assert/strict');
           const js = fs.readFileSync('site/assets/app.js', 'utf8');
           const html = fs.readFileSync('site/index.html', 'utf8');
-          assert(js.includes("$('.filter').forEach(button => button.addEventListener('click'"), 'Topic filters must use the multi-element selector');
-          assert(!js.includes("  $('.filter').forEach("), 'Fatal single-element selector bug has returned');
-          for (const id of ['page-home','page-explore','page-reflections','page-connect','page-products','page-today','reflection-grid','reflection-search','reflection-show-more','site-search-dialog','primary-nav','menu-toggle']) {
+          assert(js.includes("topicSelect.addEventListener('change'"), 'Topics selector must handle change events');
+          assert(js.includes("reflectionSearch.addEventListener('input'"), 'Reflections search must remain interactive');
+          assert(js.includes("searchToggle.addEventListener('click'"), 'Compact search button must open the search field');
+          for (const id of ['page-home','page-explore','page-reflections','page-connect','page-products','page-today','reflection-grid','reflection-resource-grid','reflection-topic-select','reflection-search-toggle','reflection-search','site-search-dialog','primary-nav','menu-toggle']) {
             assert(html.includes('id="' + id + '"'), 'Missing required navigation UI element: ' + id);
           }
           for (const route of ['home','explore','reflections','connect','products']) {
