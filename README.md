@@ -193,3 +193,5 @@ Preview CSS refinement (2026-12-04): match the shared compact navigation radius 
 Preview deployment (2026-12-04): reduce vertical space in the Reflections reading room on desktop only. Heading/search share a row, topic filters and view controls are compact, and topic/card gaps are reduced. Mobile layout intentionally unchanged.
 
 Preview publish (2026-12-04): compact the Explore page into a three-pathway directory and side-by-side theme introductions with ten preserved expandable topics. Reduce excess vertical spacing on desktop and mobile; preserve deep links and the production site. Source: feature/today-self-care-planner.
+
+Preview deployment (2026-12-04): Reflections editorial reading room, Option 1. Five AatmikJoy articles appear first in a quiet two-column grid, with collapsed search and compact Topics dropdown; three external links are separated as Further Reading. Browser QA checks responsive layout, search, topic filtering, original links, and resources. Source feature/today-self-care-planner; production unchanged.
