@@ -199,3 +199,5 @@ Preview deployment (2026-12-04): Reflections editorial reading room, Option 1. F
 Preview publish (2026-12-04): refine the new Reflections search to match actual article text rather than a shared source label; refresh JS and retest article-first layout and filters. Production unchanged.
 
 Preview publish (2026-12-04): Home vertical compaction. Shorten oversized hero/section paddings, tighten the wholeness and glimpses reading rhythm, and reduce repeated spacing in nine wellbeing doorway cards. Preserve original five Home chapters, content, links, colors, artwork and shared compact floating menu. Test mobile/tablet/desktop. Production unchanged.
+
+Preview publish (2026-12-04): consolidate hero title scale, gradient, waves and spacing across Explore, Connect, Reflections, Expressions, Today, Voice, Journey, Swaadhaya, BitbyBit, Vedini and Join. Compact section padding beneath those heroes; keep Home as approved reference, keep long-form reading legible, and apply the same hero style to five individual Reflection articles. Browser QA checks 390/768/1440 widths and all five articles. Production remains unchanged.
