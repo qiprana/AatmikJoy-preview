@@ -203,3 +203,5 @@ Preview publish (2026-12-04): Home vertical compaction. Shorten oversized hero/s
 Preview publish (2026-12-04): consolidate hero title scale, gradient, waves and spacing across Explore, Connect, Reflections, Expressions, Today, Voice, Journey, Swaadhaya, BitbyBit, Vedini and Join. Compact section padding beneath those heroes; keep Home as approved reference, keep long-form reading legible, and apply the same hero style to five individual Reflection articles. Browser QA checks 390/768/1440 widths and all five articles. Production remains unchanged.
 
 Preview publish (2026-12-04): scroll-aware Reflection contents, newest-first and grouped-by-theme views, and unnumbered clickable Home Glimpses. Fixed Reflections view button selection after browser QA caught an initialization error. Preview source branch feature/today-self-care-planner; production unchanged.
+
+Preview QA (2026-12-04): fix article TOC highlighting lag and ensure Glimpses/deep-linked headings align just beneath the sticky header. Source article assets are cache-busted to v2; tests now measure heading and header positions rather than only checking URL presence. Production unchanged.
