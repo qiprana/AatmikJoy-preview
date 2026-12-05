@@ -26,6 +26,13 @@ jobs:
         run: |
           npm install --no-save playwright@1.58.2
           npx playwright install --with-deps chromium
+      - name: Diagnose availability of linked public projects
+        continue-on-error: true
+        run: |
+          for url in https://innerdivine.aatmikjoy.me/ https://vedini.stream/; do
+            echo "CHECKING EXTERNAL SITE $url"
+            curl -IL --silent --show-error --max-time 15 -o /dev/null -w 'HTTP STATUS %{http_code}  FINAL %{url_effective}\\n' "$url" || true
+          done
       - name: Test real navigation and article links in browser
         run: |
           node <<'JS'
@@ -447,13 +454,24 @@ jobs:
               if((await spaces.locator('.aj-spaces-future-note').count())!==1)throw new Error('Honest shared-sign-in future note is missing');
               if((await spaces.locator('#space-today').getAttribute('href'))!=='#/today')throw new Error('Today should remain accessible');
               if((await spaces.locator('#space-bitbybit').getAttribute('href'))!=='#/bitbybit'||(await spaces.locator('#space-swaadhaya').getAttribute('href'))!=='#/swaadhaya')throw new Error('Working preview links missing');
-              if((await spaces.locator('#space-vedini').getAttribute('href'))!=='#/vedini')throw new Error('Vedini preview link missing');
+              if((await spaces.locator('#space-vedini').getAttribute('href'))!=='https://vedini.stream/')throw new Error('Vedini must open its public website directly');
+              if((await spaces.locator('#space-innerdivine').getAttribute('href'))!=='https://innerdivine.aatmikjoy.me/')throw new Error('InnerDivine must use its configured custom domain');
               if((await spaces.locator('#space-companion').getAttribute('href'))!=='#/connect')throw new Error('Future wellbeing companion must link to the existing approach, not claim active login');
-              for(const id of ['space-innerdivine','space-ayurveda-professionals']){
+              for(const id of ['space-innerdivine','space-vedini']){
                 const link=spaces.locator('#'+id);
-                if((await link.getAttribute('target'))!=='_blank')throw new Error('External project must open in a new tab: '+id);
-                if(!(await link.getAttribute('rel')).includes('noopener'))throw new Error('External project missing safe rel: '+id);
+                if(await link.getAttribute('target'))throw new Error('Project navigation must stay in the current tab, not a blocked popup: '+id);
               }
+              const learning=spaces.locator('#space-ayurveda-professionals');
+              if((await learning.getAttribute('target'))!=='_blank'||!(await learning.getAttribute('rel')).includes('noopener'))throw new Error('Existing learning resource must keep its safe new-tab link');
+              // Intercept navigation to external sites so this verifies click
+              // behavior without relying on remote uptime during local tests.
+              for(const [id,url] of [['space-innerdivine','https://innerdivine.aatmikjoy.me/'],['space-vedini','https://vedini.stream/']]){
+                await page.route(url,route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>External project navigation test</title>'}));
+                await spaces.locator('#'+id).click({timeout:4000});
+                await page.waitForURL(url,{timeout:5000});
+                await page.goto('http://127.0.0.1:8877/#/spaces',{waitUntil:'domcontentloaded'});
+              }
+              console.log('PASS: InnerDivine and Vedini cards navigate directly in the same tab');
               if((await spaces.locator('#space-ayurveda-reflection').getAttribute('href'))!=='reflections/ayurveda-a-pathway-to-healthy-living/')throw new Error('Existing Ayurveda reflection link missing');
               if(await spaces.locator('input[type="password"], [data-paywall], [data-auth-modal]').count())throw new Error('No logins or paywalls should be presented as available yet');
               if((await spaces.locator('#space-companion .aj-space-status').textContent()).trim()!=='An idea taking shape')throw new Error('Planned care space should be marked honestly');
