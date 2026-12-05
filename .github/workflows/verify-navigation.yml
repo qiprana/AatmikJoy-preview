@@ -557,7 +557,13 @@ jobs:
               if(!(await page.title()).includes('The Voice'))throw new Error('The Voice needs its own browser page title');
               if((await page.locator('#primary-nav a[data-nav="voice"]').getAttribute('aria-current'))!=='page')throw new Error('Voice tab should be active on The Voice page');
               const fullVoice=page.locator('#page-voice .aj-voice-text');
-              if((await fullVoice.locator(':scope > p:not(.eyebrow)').count())!==6)throw new Error('Full original Voice must retain all six paragraphs');
+              if((await fullVoice.locator(':scope > p:not(.eyebrow)').count())!==7)throw new Error('The Voice must retain the two approved opening paragraphs and the five subsequent paragraphs');
+              const voiceParagraphs=await fullVoice.locator(':scope > p:not(.eyebrow)').allTextContents();
+              const approvedVoice=[
+                "Yes, AatmikJoy is a website, but there is a human voice behind it. That voice turns out to be me — a software engineer with a Master's in Computer Science who has spent decades working in the technology industry.",
+                "Alongside that journey, a quiet curiosity about the self continued to grow. As life unfolded, that curiosity began to shine a light beyond the familiar world of software, drawing me inward — toward self-exploration and a deeper understanding of the ancient wisdom and sciences."
+              ];
+              if(voiceParagraphs[0].trim()!==approvedVoice[0]||voiceParagraphs[1].trim()!==approvedVoice[1])throw new Error('The Voice opening must match the approved writing exactly');
               const originalVoiceText=await fullVoice.textContent();
               for(const phrase of [
                 'Yes, AatmikJoy is a website, but there is a human voice behind it.',
